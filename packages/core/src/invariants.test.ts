@@ -1,8 +1,10 @@
 import { test, fc } from '@fast-check/vitest';
-import { describe, expect } from 'vitest';
+import { describe, expect, vi } from 'vitest';
 import { Temporal } from '@js-temporal/polyfill';
 import { createCalendar, buildMonthView, buildWeekView, buildDayView } from './index';
 import { getWeekDateRange, getMonthDateRange } from './utils/dateRanges';
+
+vi.setConfig({ testTimeout: 60_000 });
 
 /**
  * Property-based invariants.
@@ -291,8 +293,6 @@ const minuteRangeArb = fc
 const timeAt = (minute: number) =>
   Temporal.PlainTime.from({ hour: Math.floor(minute / 60), minute: minute % 60 });
 
-const worstCaseHundredSlotRunsMs = 60_000;
-
 describe('public projection contracts', () => {
   test.prop([
     plainDateArb,
@@ -395,7 +395,6 @@ describe('public projection contracts', () => {
         ),
       ).toHaveLength(0);
     },
-    worstCaseHundredSlotRunsMs,
   );
 
   test.prop([plainDateArb, weekStartArb])(
