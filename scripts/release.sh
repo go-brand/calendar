@@ -45,6 +45,14 @@ if [ -z "$CURRENT_BRANCH" ]; then
   exit 1
 fi
 
+git fetch --quiet origin main
+if ! git merge-base --is-ancestor origin/main HEAD; then
+  echo -e "${RED}Error: $CURRENT_BRANCH does not contain origin/main${NC}"
+  echo "Releasing it would publish packages without work already on main."
+  echo "Fix: merge origin/main into $CURRENT_BRANCH, then run the release again."
+  exit 1
+fi
+
 echo -e "${GREEN}Starting release process...${NC}"
 
 # Run tests (packages only, not apps)
