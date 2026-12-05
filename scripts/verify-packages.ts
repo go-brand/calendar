@@ -207,6 +207,28 @@ try {
         assert.equal(month.weeks.flat().find(day => day.date.equals(date)).items[0].id, 'item');
         calendar.next();
         assert.equal(values.buildMonthView({ calendar }).month.toString(), '2026-08');
+        assert.equal(typeof values.layoutTimedEvents, 'function');
+      `,
+        ],
+        consumerDirectory,
+      );
+    }
+    const nativeExports = {
+      '@gobrand/calendar-core/native': ['createCalendar', 'buildMonthView', 'layoutTimedEvents'],
+      '@gobrand/react-calendar/native': ['useCreateCalendar', 'useCalendarGrid', 'buildMonthView'],
+    };
+    for (const [name, exports] of Object.entries(nativeExports)) {
+      const load = format === 'import' ? `await import('${name}')` : `require('${name}')`;
+      run(
+        'node',
+        [
+          '--input-type=' + (format === 'import' ? 'module' : 'commonjs'),
+          '--eval',
+          `
+        const values = ${load};
+        for (const name of ${JSON.stringify(exports)}) {
+          if (typeof values[name] !== 'function') throw new Error('${name} is missing ' + name);
+        }
       `,
         ],
         consumerDirectory,
@@ -293,9 +315,32 @@ try {
     }
   }
 
-  const reactEsm = readFileSync(join(root, 'packages/react/dist/index.js'), 'utf8');
-  if (!/^["']use client["'];/.test(reactEsm)) {
-    throw new Error('React ESM output is missing the use client directive');
+  for (const reactFile of ['packages/react/dist/index.js', 'packages/react/dist/native.js']) {
+    const reactEsm = readFileSync(join(root, reactFile), 'utf8');
+    if (!/^["']use client["'];/.test(reactEsm)) {
+      throw new Error(`${reactFile} is missing the use client directive`);
+    }
+  }
+
+  for (const nativeFile of [
+    'packages/core/dist/native.js',
+    'packages/core/dist/native.cjs',
+    'packages/react/dist/native.js',
+    'packages/react/dist/native.cjs',
+  ]) {
+    const content = readFileSync(join(root, nativeFile), 'utf8');
+    if (content.includes('@js-temporal/polyfill')) {
+      throw new Error(`${nativeFile} must not reference @js-temporal/polyfill`);
+    }
+    if (
+      /^\s*(?:import|export)\b[^;]*?from\s*["']@gobrand\/calendar-core["']|require\(["']@gobrand\/calendar-core["']\)/m.test(
+        content,
+      )
+    ) {
+      throw new Error(
+        `${nativeFile} imports the polyfilled @gobrand/calendar-core entry. Native builds must import @gobrand/calendar-core/native. Fix: route core imports through the native build's resolver.`,
+      );
+    }
   }
 
   for (const tarball of [coreTarball, reactTarball]) {

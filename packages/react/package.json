@@ -1,7 +1,8 @@
 {
   "name": "@gobrand/react-calendar",
-  "version": "0.1.6",
-  "description": "React hooks and components for building calendars using the Temporal API",
+  "version": "1.1.0",
+  "description": "Headless Temporal calendar for React — month, week & day hooks, WAI-ARIA keyboard grid, overlap layout, DnD math, and zero-polyfill /native.",
+  "sideEffects": false,
   "private": false,
   "publishConfig": {
     "access": "public"
@@ -19,6 +20,16 @@
       "require": {
         "types": "./dist/index.d.cts",
         "default": "./dist/index.cjs"
+      }
+    },
+    "./native": {
+      "import": {
+        "types": "./dist/native.d.ts",
+        "default": "./dist/native.js"
+      },
+      "require": {
+        "types": "./dist/native.d.cts",
+        "default": "./dist/native.cjs"
       }
     }
   },
@@ -44,8 +55,7 @@
   },
   "dependencies": {
     "@js-temporal/polyfill": "^0.5.1",
-    "@gobrand/calendar-core": "workspace:^",
-    "@tanstack/react-store": "^0.11.0"
+    "@gobrand/calendar-core": "workspace:^"
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0"
@@ -66,13 +76,16 @@
   },
   "keywords": [
     "react",
-    "hooks",
+    "react-calendar",
+    "headless-calendar",
     "temporal",
-    "calendar",
-    "date",
-    "datetime",
-    "time",
     "temporal-api",
-    "react-hooks"
+    "calendar",
+    "wai-aria",
+    "accessibility",
+    "timezone",
+    "dst",
+    "hooks",
+    "typescript"
   ]
 }

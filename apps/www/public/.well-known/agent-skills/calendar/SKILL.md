@@ -1,11 +1,11 @@
 ---
 name: calendar
-description: Use when building a month, week, or day calendar, a date picker, or a scheduling view in React or TypeScript with @gobrand/react-calendar or @gobrand/calendar-core. Covers events on the right day across timezones, time slots, navigation, URL state, and querying the visible range.
+description: Use when building a month, week, or day calendar, a date picker, or a scheduling view in React or TypeScript with @gobrand/react-calendar or @gobrand/calendar-core. Covers events on the right day across timezones, time slots, overlapping and multi-day event layout, drag-and-drop time math, keyboard grid navigation, URL state, and querying the visible range.
 ---
 
 # GoBrand Calendar
 
-Headless month, week, and day calendars built on Temporal. You render the markup; Calendar keeps the date and view, navigates, builds each grid, and places your events.
+Headless month, week, and day calendars built on Temporal. You render the markup; Calendar keeps the date and view, navigates, builds each grid, places your events, and lays out overlapping and multi-day events.
 
 ```bash
 # React
@@ -14,6 +14,8 @@ pnpm add @gobrand/react-calendar @js-temporal/polyfill
 # Anything else
 pnpm add @gobrand/calendar-core @js-temporal/polyfill
 ```
+
+Where `globalThis.Temporal` is built in, import from `@gobrand/react-calendar/native` or `@gobrand/calendar-core/native` and skip the polyfill.
 
 ## Rules
 
@@ -30,7 +32,7 @@ pnpm add @gobrand/calendar-core @js-temporal/polyfill
 
 ```tsx
 import { Temporal } from '@js-temporal/polyfill'
-import { useCreateCalendar } from '@gobrand/react-calendar'
+import { useCalendarGrid, useCreateCalendar } from '@gobrand/react-calendar'
 
 type Event = {
   id: string
@@ -48,6 +50,7 @@ function Calendar() {
     items: events,
     getDate: event => event.date,
   })
+  const { getGridProps, getDayCellProps } = useCalendarGrid({ calendar })
   const month = calendar.activeView
 
   return (
@@ -57,15 +60,51 @@ function Calendar() {
       <button onClick={calendar.next}>Next</button>
       <h2>{calendar.title()}</h2>
 
-      {month.weeks.flat().map(day => (
-        <div key={day.id}>
-          {day.date.toString()}: {day.items.map(event => event.title).join(', ')}
-        </div>
-      ))}
+      <div {...getGridProps()}>
+        {month.weeks.map((week, row) => (
+          <div key={row} role="row">
+            {week.map(day => (
+              <button key={day.id} type="button" {...getDayCellProps(day.date)}>
+                {day.date.day} ({day.items.length})
+              </button>
+            ))}
+          </div>
+        ))}
+      </div>
     </section>
   )
 }
 ```
+
+## Public API
+
+### `@gobrand/calendar-core` (and `@gobrand/calendar-core/native`)
+
+| Export | Purpose |
+|--------|---------|
+| `createCalendar(options)` | Create an item-agnostic controller (`date`, `view`, `viewNames`, `views`, `timeZone`, `weekStartsOn`, `visibleRange`, `title`, navigation, `subscribe`). |
+| `buildMonthView({ calendar, items?, getDate? })` | Project arbitrary records onto a month grid. |
+| `buildWeekView({ calendar, items?, getDate?, getStart? })` | Project records onto a 7-day week and optional time slots. |
+| `buildDayView({ calendar, items?, getDate?, getStart? })` | Project records onto a single day and time slots. |
+| `layoutTimedEvents(items, options)` | DST-safe normalized `top`/`height` and overlapping `column`/`columns` geometry. |
+| `layoutMultiDayEvents(items, options)` | Multi-day spanning bar `startCol`, `span`, `row`, `continuesBefore`, `continuesAfter`. |
+| `getTimePosition(time, config?)` | Normalized `[0, 1]` position for current-time indicators. |
+| `snapTimeFromPosition(ratio, config?)` | Snap a pointer ratio to the nearest `Temporal.PlainTime` slot. |
+| `moveEvent(start, end, targetStart)` | Duration-preserving move (BigInt nanosecond exact) for DnD. |
+| `resizeEvent(start, end, nextEnd, minDuration?)` | Min-duration-safe resize for DnD. |
+| `getWeekdays(weekStartsOn?, locale?, format?)` | Localized 7-day header labels. |
+
+### `@gobrand/react-calendar` (and `@gobrand/react-calendar/native`)
+
+Re-exports everything from `@gobrand/calendar-core` plus:
+
+| Export | Purpose |
+|--------|---------|
+| `useCreateCalendar(options)` | Controlled or uncontrolled controller hook, with optional simple-mode `items` + `activeView`. |
+| `CalendarProvider` | Share a controller with child views (keep controls mounted above Suspense). |
+| `useCalendar()` | Read the controller from `CalendarProvider`. |
+| `useCalendarView({ view, calendar?, items?, getDate?, getStart? })` | Project view-local data (ideal below React Suspense). |
+| `useCalendarGrid(options?)` | WAI-ARIA `getGridProps()` and `getDayCellProps(date)` with roving `tabIndex` and keyboard navigation. |
 
 ## Using Suspense
 
@@ -73,7 +112,9 @@ When each view fetches its own data, keep the controller above the Suspense boun
 
 [See the complete Suspense example](https://calendar.gobrand.app/docs/data-and-suspense).
 
-## React
+## Documentation
+
+### React
 
 | Documentation topic | Description |
 |----------|-------------|
@@ -85,6 +126,7 @@ When each view fetches its own data, keep the controller above the Suspense boun
 | [useCreateCalendar](https://calendar.gobrand.app/docs/api/use-create-calendar) | Create a calendar in a component, with or without its events. |
 | [useCalendar](https://calendar.gobrand.app/docs/api/use-calendar) | Read the calendar from CalendarProvider. |
 | [useCalendarView](https://calendar.gobrand.app/docs/api/use-calendar-view) | Put events into one view of a shared calendar. |
+| [useCalendarGrid](https://calendar.gobrand.app/docs/api/use-calendar-grid) | Headless WAI-ARIA grid and keyboard navigation prop-getters |
 | [CalendarProvider](https://calendar.gobrand.app/docs/api/calendar-provider) | Share one calendar with the components below it. |
 | [Types](https://calendar.gobrand.app/docs/types) | The shapes you render, from the calendar to its days and time slots. |
 | [Month View](https://calendar.gobrand.app/docs/examples/basic-month) | A month with navigation and events. |
@@ -94,7 +136,7 @@ When each view fetches its own data, keep the controller above the Suspense boun
 | [Multi-View Calendar](https://calendar.gobrand.app/docs/examples/multi-view) | One calendar that switches between month, week, and day. |
 | [Suspense Query](https://calendar.gobrand.app/docs/examples/suspense-query) | Keep month navigation usable while its events load. |
 
-## Core
+### Core
 
 | Documentation topic | Description |
 |----------|-------------|
@@ -102,7 +144,7 @@ When each view fetches its own data, keep the controller above the Suspense boun
 | [createCalendar](https://calendar.gobrand.app/docs/core/create-calendar) | Create a calendar with its date, view, timezone, and navigation. |
 | [View Projections](https://calendar.gobrand.app/docs/core/projections) | Turn the calendar and your data into month, week, or day views. |
 | [Visible ranges](https://calendar.gobrand.app/docs/core/visible-ranges) | The start and end to query for the dates on screen. |
-| [Utilities](https://calendar.gobrand.app/docs/core/utilities) | Weekday labels for calendar headers, and the Temporal one-liners for everything else. |
+| [Layout and utilities](https://calendar.gobrand.app/docs/core/utilities) | Overlapping and multi-day event layout, drag-and-drop time math, weekday labels, and the Temporal one-liners for everything else. |
 
 ## Types
 

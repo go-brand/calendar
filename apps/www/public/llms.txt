@@ -2,18 +2,18 @@
 
 > Headless month, week, and day calendars built on Temporal. `@gobrand/react-calendar` for React, `@gobrand/calendar-core` for anything else.
 
-You render the markup. Calendar keeps the date and view, navigates, builds each grid in an explicit timezone, places your events by date and start time, and gives the half-open range to query.
+You render the markup. Calendar keeps the date and view, navigates, builds each grid in an explicit timezone, places your events by date and start time, and gives the half-open range to query. It also lays out overlapping and multi-day events, turns pointer positions into times for drag and drop, and gives React a keyboard-navigable grid (`useCalendarGrid`). Where `Temporal` is built in, import from `/native` to ship no polyfill.
 
 ## Complete reference
 
-- [Complete documentation](https://calendar.gobrand.app/llms-full.txt): All Calendar documentation in one Markdown document
+- [Complete documentation](https://calendar.gobrand.app/llms-full.txt): All Calendar documentation and full TSX examples in one Markdown document
 - [Calendar agent skill](https://calendar.gobrand.app/.well-known/agent-skills/calendar/SKILL.md): Reusable instructions for agents building Calendar interfaces
 
 ## Docs
 
 - [Introduction](https://calendar.gobrand.app/docs): What Calendar does, with a first example
-- [Core Installation](https://calendar.gobrand.app/docs/core/installation): Getting started with @gobrand/calendar-core
-- [React Installation](https://calendar.gobrand.app/docs/installation): Getting started with @gobrand/react-calendar
+- [Core Installation](https://calendar.gobrand.app/docs/core/installation): Getting started with @gobrand/calendar-core and /native
+- [React Installation](https://calendar.gobrand.app/docs/installation): Getting started with @gobrand/react-calendar and /native
 
 ## React
 
@@ -29,6 +29,7 @@ You render the markup. Calendar keeps the date and view, navigates, builds each 
 - [useCreateCalendar](https://calendar.gobrand.app/docs/api/use-create-calendar): Create a calendar in a component, with or without its events.
 - [useCalendar](https://calendar.gobrand.app/docs/api/use-calendar): Read the calendar from CalendarProvider.
 - [useCalendarView](https://calendar.gobrand.app/docs/api/use-calendar-view): Put events into one view of a shared calendar.
+- [useCalendarGrid](https://calendar.gobrand.app/docs/api/use-calendar-grid): Headless WAI-ARIA grid and keyboard navigation prop-getters
 - [CalendarProvider](https://calendar.gobrand.app/docs/api/calendar-provider): Share one calendar with the components below it.
 
 ### Examples
@@ -46,4 +47,4 @@ You render the markup. Calendar keeps the date and view, navigates, builds each 
 - [createCalendar](https://calendar.gobrand.app/docs/core/create-calendar): Create a calendar with its date, view, timezone, and navigation.
 - [View Projections](https://calendar.gobrand.app/docs/core/projections): Turn the calendar and your data into month, week, or day views.
 - [Visible ranges](https://calendar.gobrand.app/docs/core/visible-ranges): The start and end to query for the dates on screen.
-- [Utilities](https://calendar.gobrand.app/docs/core/utilities): Weekday labels for calendar headers, and the Temporal one-liners for everything else.
+- [Layout and utilities](https://calendar.gobrand.app/docs/core/utilities): Overlapping and multi-day event layout, drag-and-drop time math, weekday labels, and the Temporal one-liners for everything else.

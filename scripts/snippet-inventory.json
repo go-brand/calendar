@@ -90,6 +90,24 @@
     "harness": "complete"
   },
   {
+    "file": "apps/www/content/docs/(react)/installation.mdx",
+    "fence": 1,
+    "classification": "complete",
+    "harness": "complete"
+  },
+  {
+    "file": "apps/www/content/docs/(react)/api/use-calendar-grid.mdx",
+    "fence": 0,
+    "classification": "complete",
+    "harness": "complete"
+  },
+  {
+    "file": "apps/www/content/docs/(react)/api/use-calendar-grid.mdx",
+    "fence": 1,
+    "classification": "contextual",
+    "harness": "grid-context"
+  },
+  {
     "file": "apps/www/content/docs/(react)/timezones-and-ranges.mdx",
     "fence": 0,
     "classification": "contextual",
@@ -132,6 +150,12 @@
     "harness": "complete"
   },
   {
+    "file": "apps/www/content/docs/core/installation.mdx",
+    "fence": 1,
+    "classification": "complete",
+    "harness": "complete"
+  },
+  {
     "file": "apps/www/content/docs/core/projections.mdx",
     "fence": 0,
     "classification": "complete",
@@ -140,6 +164,30 @@
   {
     "file": "apps/www/content/docs/core/utilities.mdx",
     "fence": 0,
+    "classification": "contextual",
+    "harness": "timed-layout"
+  },
+  {
+    "file": "apps/www/content/docs/core/utilities.mdx",
+    "fence": 1,
+    "classification": "contextual",
+    "harness": "multi-day-layout"
+  },
+  {
+    "file": "apps/www/content/docs/core/utilities.mdx",
+    "fence": 2,
+    "classification": "contextual",
+    "harness": "pointer-position"
+  },
+  {
+    "file": "apps/www/content/docs/core/utilities.mdx",
+    "fence": 3,
+    "classification": "contextual",
+    "harness": "event-edit"
+  },
+  {
+    "file": "apps/www/content/docs/core/utilities.mdx",
+    "fence": 4,
     "classification": "complete",
     "harness": "complete"
   },

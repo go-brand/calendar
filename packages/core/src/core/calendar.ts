@@ -1,4 +1,4 @@
-import { Temporal } from '@js-temporal/polyfill';
+import { Temporal } from '../temporal';
 import type {
   CalendarController,
   CalendarOptions,
@@ -83,8 +83,6 @@ function rangeFor(
 }
 
 export function getCalendarMetadata(calendar: CalendarController): ControllerMetadata {
-  // React's item-bearing result is an immediate wrapper around a registered controller.
-  // Only that one prototype layer is supported, not arbitrary wrapper chains.
   const metadata =
     controllerMetadata.get(calendar) ?? controllerMetadata.get(Object.getPrototypeOf(calendar));
   if (!metadata) throw new Error('Unknown calendar controller');
@@ -137,6 +135,12 @@ export function createCalendar<const TViews extends NonEmptyCalendarViews>(
     },
     get views() {
       return views;
+    },
+    get timeZone() {
+      return timeZone;
+    },
+    get weekStartsOn() {
+      return weekStartsOn;
     },
     get visibleRange() {
       return rangeFor(view, date, timeZone, weekStartsOn);

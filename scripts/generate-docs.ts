@@ -176,18 +176,18 @@ function generateLlmsTxt(docs: DocFile[]): void {
     '',
     '> Headless month, week, and day calendars built on Temporal. `@gobrand/react-calendar` for React, `@gobrand/calendar-core` for anything else.',
     '',
-    'You render the markup. Calendar keeps the date and view, navigates, builds each grid in an explicit timezone, places your events by date and start time, and gives the half-open range to query.',
+    'You render the markup. Calendar keeps the date and view, navigates, builds each grid in an explicit timezone, places your events by date and start time, and gives the half-open range to query. It also lays out overlapping and multi-day events, turns pointer positions into times for drag and drop, and gives React a keyboard-navigable grid (`useCalendarGrid`). Where `Temporal` is built in, import from `/native` to ship no polyfill.',
     '',
     '## Complete reference',
     '',
-    `- [Complete documentation](${SITE_URL}/llms-full.txt): All Calendar documentation in one Markdown document`,
+    `- [Complete documentation](${SITE_URL}/llms-full.txt): All Calendar documentation and full TSX examples in one Markdown document`,
     `- [Calendar agent skill](${SITE_URL}/.well-known/agent-skills/calendar/SKILL.md): Reusable instructions for agents building Calendar interfaces`,
     '',
     '## Docs',
     '',
     `- [Introduction](${BASE_URL}): What Calendar does, with a first example`,
-    `- [Core Installation](${BASE_URL}/core/installation): Getting started with @gobrand/calendar-core`,
-    `- [React Installation](${BASE_URL}/installation): Getting started with @gobrand/react-calendar`,
+    `- [Core Installation](${BASE_URL}/core/installation): Getting started with @gobrand/calendar-core and /native`,
+    `- [React Installation](${BASE_URL}/installation): Getting started with @gobrand/react-calendar and /native`,
     '',
   ];
 
@@ -238,12 +238,12 @@ function generateSkillMd(docs: DocFile[]): string {
   const lines: string[] = [
     '---',
     'name: calendar',
-    'description: Use when building a month, week, or day calendar, a date picker, or a scheduling view in React or TypeScript with @gobrand/react-calendar or @gobrand/calendar-core. Covers events on the right day across timezones, time slots, navigation, URL state, and querying the visible range.',
+    'description: Use when building a month, week, or day calendar, a date picker, or a scheduling view in React or TypeScript with @gobrand/react-calendar or @gobrand/calendar-core. Covers events on the right day across timezones, time slots, overlapping and multi-day event layout, drag-and-drop time math, keyboard grid navigation, URL state, and querying the visible range.',
     '---',
     '',
     '# GoBrand Calendar',
     '',
-    'Headless month, week, and day calendars built on Temporal. You render the markup; Calendar keeps the date and view, navigates, builds each grid, and places your events.',
+    'Headless month, week, and day calendars built on Temporal. You render the markup; Calendar keeps the date and view, navigates, builds each grid, places your events, and lays out overlapping and multi-day events.',
     '',
     '```bash',
     '# React',
@@ -252,6 +252,8 @@ function generateSkillMd(docs: DocFile[]): string {
     '# Anything else',
     'pnpm add @gobrand/calendar-core @js-temporal/polyfill',
     '```',
+    '',
+    'Where `globalThis.Temporal` is built in, import from `@gobrand/react-calendar/native` or `@gobrand/calendar-core/native` and skip the polyfill.',
     '',
     '## Rules',
     '',
@@ -268,7 +270,7 @@ function generateSkillMd(docs: DocFile[]): string {
     '',
     '```tsx',
     "import { Temporal } from '@js-temporal/polyfill'",
-    "import { useCreateCalendar } from '@gobrand/react-calendar'",
+    "import { useCalendarGrid, useCreateCalendar } from '@gobrand/react-calendar'",
     '',
     'type Event = {',
     '  id: string',
@@ -286,6 +288,7 @@ function generateSkillMd(docs: DocFile[]): string {
     '    items: events,',
     '    getDate: event => event.date,',
     '  })',
+    '  const { getGridProps, getDayCellProps } = useCalendarGrid({ calendar })',
     '  const month = calendar.activeView',
     '',
     '  return (',
@@ -295,15 +298,51 @@ function generateSkillMd(docs: DocFile[]): string {
     '      <button onClick={calendar.next}>Next</button>',
     '      <h2>{calendar.title()}</h2>',
     '',
-    '      {month.weeks.flat().map(day => (',
-    '        <div key={day.id}>',
-    "          {day.date.toString()}: {day.items.map(event => event.title).join(', ')}",
-    '        </div>',
-    '      ))}',
+    '      <div {...getGridProps()}>',
+    '        {month.weeks.map((week, row) => (',
+    '          <div key={row} role="row">',
+    '            {week.map(day => (',
+    '              <button key={day.id} type="button" {...getDayCellProps(day.date)}>',
+    '                {day.date.day} ({day.items.length})',
+    '              </button>',
+    '            ))}',
+    '          </div>',
+    '        ))}',
+    '      </div>',
     '    </section>',
     '  )',
     '}',
     '```',
+    '',
+    '## Public API',
+    '',
+    '### `@gobrand/calendar-core` (and `@gobrand/calendar-core/native`)',
+    '',
+    '| Export | Purpose |',
+    '|--------|---------|',
+    '| `createCalendar(options)` | Create an item-agnostic controller (`date`, `view`, `viewNames`, `views`, `timeZone`, `weekStartsOn`, `visibleRange`, `title`, navigation, `subscribe`). |',
+    '| `buildMonthView({ calendar, items?, getDate? })` | Project arbitrary records onto a month grid. |',
+    '| `buildWeekView({ calendar, items?, getDate?, getStart? })` | Project records onto a 7-day week and optional time slots. |',
+    '| `buildDayView({ calendar, items?, getDate?, getStart? })` | Project records onto a single day and time slots. |',
+    '| `layoutTimedEvents(items, options)` | DST-safe normalized `top`/`height` and overlapping `column`/`columns` geometry. |',
+    '| `layoutMultiDayEvents(items, options)` | Multi-day spanning bar `startCol`, `span`, `row`, `continuesBefore`, `continuesAfter`. |',
+    '| `getTimePosition(time, config?)` | Normalized `[0, 1]` position for current-time indicators. |',
+    '| `snapTimeFromPosition(ratio, config?)` | Snap a pointer ratio to the nearest `Temporal.PlainTime` slot. |',
+    '| `moveEvent(start, end, targetStart)` | Duration-preserving move (BigInt nanosecond exact) for DnD. |',
+    '| `resizeEvent(start, end, nextEnd, minDuration?)` | Min-duration-safe resize for DnD. |',
+    '| `getWeekdays(weekStartsOn?, locale?, format?)` | Localized 7-day header labels. |',
+    '',
+    '### `@gobrand/react-calendar` (and `@gobrand/react-calendar/native`)',
+    '',
+    'Re-exports everything from `@gobrand/calendar-core` plus:',
+    '',
+    '| Export | Purpose |',
+    '|--------|---------|',
+    '| `useCreateCalendar(options)` | Controlled or uncontrolled controller hook, with optional simple-mode `items` + `activeView`. |',
+    '| `CalendarProvider` | Share a controller with child views (keep controls mounted above Suspense). |',
+    '| `useCalendar()` | Read the controller from `CalendarProvider`. |',
+    '| `useCalendarView({ view, calendar?, items?, getDate?, getStart? })` | Project view-local data (ideal below React Suspense). |',
+    '| `useCalendarGrid(options?)` | WAI-ARIA `getGridProps()` and `getDayCellProps(date)` with roving `tabIndex` and keyboard navigation. |',
     '',
     '## Using Suspense',
     '',
@@ -313,7 +352,7 @@ function generateSkillMd(docs: DocFile[]): string {
     '',
   ];
 
-  // Group by category
+  // Group by category for truthful documentation links
   const byCategory = new Map<string, DocFile[]>();
   for (const doc of docs) {
     const existing = byCategory.get(doc.category) || [];
@@ -321,9 +360,11 @@ function generateSkillMd(docs: DocFile[]): string {
     byCategory.set(doc.category, existing);
   }
 
-  // Generate tables
+  lines.push('## Documentation');
+  lines.push('');
+
   for (const [category, categoryDocs] of byCategory) {
-    lines.push(`## ${category}`);
+    lines.push(`### ${category}`);
     lines.push('');
     lines.push('| Documentation topic | Description |');
     lines.push('|----------|-------------|');
@@ -409,7 +450,7 @@ function generateAgentMarkdown(docs: DocFile[]): Readonly<Record<string, string>
       '',
       'Install the Calendar Agent Skill with `npx skills add go-brand/calendar`.',
       '',
-      'React installation: `pnpm add @gobrand/react-calendar @js-temporal/polyfill`.',
+      'React installation: `pnpm add @gobrand/react-calendar @js-temporal/polyfill` (or import `@gobrand/react-calendar/native` for zero polyfill).',
       '',
       `Human documentation: ${SITE_URL}/docs.`,
       '',

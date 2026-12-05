@@ -16,4 +16,12 @@ const launch = Temporal.PlainDate.from('2026-07-10');
 const standup = Temporal.ZonedDateTime.from('2026-07-10T09:00[Europe/Madrid]');
 ```
 
+## Native Temporal
+
+Where the runtime has `globalThis.Temporal` built in, import from `@gobrand/calendar-core/native` and the polyfill stays out of your bundle:
+
+```ts
+import { buildMonthView, createCalendar } from '@gobrand/calendar-core/native';
+```
+
 Using React? Install [`@gobrand/react-calendar`](/docs/installation) instead; it includes the core package.
