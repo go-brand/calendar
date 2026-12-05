@@ -8,6 +8,7 @@ import {
   CalendarProvider,
   createCalendar,
   useCalendar,
+  useCalendarGrid,
   useCalendarView,
   useCreateCalendar,
 } from './index';
@@ -227,6 +228,17 @@ describe('external controller subscriptions', () => {
       act(() => root?.unmount());
       container.remove();
     }
+  });
+
+  it('rerenders useCalendarGrid consumers when an external controller navigates', () => {
+    const calendar = external();
+    function Grid() {
+      const { getGridProps } = useCalendarGrid({ calendar });
+      return <output {...getGridProps()}>{calendar.date.toString()}</output>;
+    }
+    render(<Grid />);
+    act(() => calendar.next());
+    expect(screen.getByRole('grid').textContent).toBe('2026-08-10');
   });
 
   it('preserves the descriptive missing-controller error for projections', () => {

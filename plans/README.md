@@ -6,7 +6,7 @@ The [recursive decision record](2026-10-08-library-direction.md) assesses every 
 
 | Plan | Outcome | Priority | Effort | Risk | Depends on | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| [006](006-restore-verification.md) | Compatible tooling, full runtime coverage, docs/release verification | P1 | S | Medium | — | IMPLEMENTED — local Node 20/22 passed; remote CI pending |
+| [006](006-restore-verification.md) | Compatible tooling, full runtime coverage, docs/release verification | P1 | S | Medium | — | DONE — GitHub Actions Node 20/22 green on #8 |
 | [007](007-trustworthy-agent-docs.md) | Truthful public guidance and usable, checked example source | P1 | M | Medium | 006 | DONE |
 | [008](008-preserve-react-composition.md) | Bounded core/React interoperability repairs | P2 | M | Medium | 006 | DONE |
 | [009](009-verify-package-contracts.md) | Correct dual-format declarations and packed-consumer contracts | P2 | S/M | Low–medium | 006 | DONE |
@@ -25,6 +25,15 @@ The user requested autonomous recursive selection, so these five bounded plans w
 - Public projection laws pass and detected a deliberate exclusive-boundary mutation. Package tests total 189 (162 core, 27 React); docs checks total 25. The [five learning tasks](evaluations/public-calendar-learning.md) are defined; actual model sample size is 0.
 
 Existing host-tool deprecation and website bundle-size advisories remain. These checks do not establish an AI recommendation ranking. Unchanged public APIs, caller-owned timezone normalization, and per-render React controller lifetimes remain intentional.
+
+### Reconciled with v1 — 2026-12-05
+
+v1.0.0 and v1.1.0 were released from `staging`, which had split from `main` before these plans landed, so the published packages lacked them. Merging `staging` into `main` combined both lines and applied the same checks to v1's additions:
+
+- The snippet verifier now covers v1's layout, `/native`, and `useCalendarGrid` docs. It caught a published `useCalendarGrid` example that did not compile; the example now uses `useCalendarView`.
+- `@gobrand/react-calendar/native` imported the polyfilled core entry and, in ESM, did not statically re-export core functions. It now imports `@gobrand/calendar-core/native`, and the packed-package check fails if either problem returns.
+- `useCalendarGrid` subscribes to external controllers like the other hooks.
+- The pre-v1 `buildMonth`/`buildWeek`/`buildDay` helpers, their tests, and their internal types were removed; the public projection laws cover the shipped path. TanStack Store is no longer a dependency.
 
 ### Considered and rejected or deferred
 

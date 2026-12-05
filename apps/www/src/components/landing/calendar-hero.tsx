@@ -25,8 +25,8 @@ export function CalendarHero() {
       <div className="landing-intro">
         <h1>Build the calendar, not the date math.</h1>
         <p className="landing-description">
-          Month, week, and day views for React, built on Temporal. Navigation, timezones, and
-          daylight saving handled. You write the markup.
+          Month, week, and day views for React, built on Temporal. Navigation, timezones, daylight
+          saving, overlapping events, and keyboard navigation handled. You write the markup.
         </p>
 
         <div className="landing-actions">

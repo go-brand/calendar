@@ -55,6 +55,8 @@ export type CalendarController<TViews extends NonEmptyCalendarViews = NonEmptyCa
   readonly view: ConfiguredView<TViews>;
   readonly viewNames: readonly ConfiguredView<TViews>[];
   readonly views: ResolvedCalendarViews<TViews>;
+  readonly timeZone: string;
+  readonly weekStartsOn: Weekday;
   readonly visibleRange: VisibleRange;
   title(
     locales?: Temporal.LocalesArgument,
@@ -158,36 +160,37 @@ export type ProjectionData<TItem> =
       getStart?: undefined;
     };
 
-// Internal legacy shapes remain available to the pre-v1 pure-function tests.
-// They are intentionally not re-exported from the package entrypoint.
-export type CalendarAccessor<TItem> = {
-  getDate: (item: TItem) => Temporal.PlainDate;
-  getStart?: (item: TItem) => Temporal.ZonedDateTime;
-  getEnd?: (item: TItem) => Temporal.ZonedDateTime;
+export type TimedLayoutOptions<TItem> = {
+  date: Temporal.PlainDate;
+  getStart: (item: TItem) => Temporal.ZonedDateTime;
+  getEnd: (item: TItem) => Temporal.ZonedDateTime;
+  dayStart?: Temporal.PlainTime;
+  dayEnd?: Temporal.PlainTime;
+  timeZone?: string;
 };
 
-export type MonthViewOptions<TItem> = {
-  accessor: CalendarAccessor<TItem>;
-  weekStartsOn?: Weekday;
+export type TimedEventLayout<TItem> = {
+  item: TItem;
+  start: Temporal.ZonedDateTime;
+  end: Temporal.ZonedDateTime;
+  top: number;
+  height: number;
+  column: number;
+  columns: number;
 };
 
-export type WeekViewOptions<TItem> = {
-  accessor: CalendarAccessor<TItem>;
-  weekStartsOn?: Weekday;
-  startHour?: number;
-  endHour?: number;
-  slotDuration?: number;
+export type MultiDayLayoutOptions<TItem> = {
+  start: Temporal.PlainDate;
+  end: Temporal.PlainDate;
+  getStart: (item: TItem) => Temporal.PlainDate;
+  getEnd: (item: TItem) => Temporal.PlainDate;
 };
 
-export type DayViewOptions<TItem> = {
-  accessor: CalendarAccessor<TItem>;
-  startHour?: number;
-  endHour?: number;
-  slotDuration?: number;
-};
-
-export type CalendarViewOptions<TItem> = {
-  month?: MonthViewOptions<TItem>;
-  week?: WeekViewOptions<TItem>;
-  day?: DayViewOptions<TItem>;
+export type MultiDayEventLayout<TItem> = {
+  item: TItem;
+  startCol: number;
+  span: number;
+  row: number;
+  continuesBefore: boolean;
+  continuesAfter: boolean;
 };

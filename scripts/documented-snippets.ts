@@ -85,6 +85,32 @@ const harnesses: Record<string, { before: string; after: string }> = {
     after: '\nexport {};\n',
   },
   timezone: { before: '', after: '\nexport { meeting, getDate, getStart };\n' },
+  'timed-layout': {
+    before:
+      "const events = [{ start: Temporal.ZonedDateTime.from('2026-07-10T09:00[Europe/Madrid]'), end: Temporal.ZonedDateTime.from('2026-07-10T10:30[Europe/Madrid]') }];\n",
+    after: '\nexport {};\n',
+  },
+  'multi-day-layout': {
+    before:
+      temporal +
+      "const events = [{ startDate: Temporal.PlainDate.from('2026-07-08'), endDate: Temporal.PlainDate.from('2026-07-14') }];\nconst week = Array.from({ length: 7 }, (_, index) => ({ date: Temporal.PlainDate.from('2026-07-06').add({ days: index }) }));\n",
+    after: '\nexport {};\n',
+  },
+  'pointer-position': {
+    before: 'const clientY = 240;\nconst rect = { top: 40, height: 600 };\n',
+    after: '\nexport {};\n',
+  },
+  'event-edit': {
+    before:
+      "const event = { start: Temporal.ZonedDateTime.from('2026-07-10T09:00[Europe/Madrid]'), end: Temporal.ZonedDateTime.from('2026-07-10T10:00[Europe/Madrid]') };\nconst targetStart = event.start.add({ hours: 2 });\nconst nextEnd = event.end.add({ minutes: 30 });\n",
+    after: '\nexport {};\n',
+  },
+  'grid-context': {
+    before:
+      temporal +
+      "import { useCalendarGrid } from '@gobrand/react-calendar';\nconst onSelectDate = (date: Temporal.PlainDate) => date;\nexport function ProvidedGrid() {\n",
+    after: '\nreturn { getGridProps, getDayCellProps };\n}\n',
+  },
 };
 export function snippetSource(snippet: Snippet): { bytes: string; source: string } {
   const bytes = typescriptFences(readFileSync(snippet.file, 'utf8'))[snippet.fence];
