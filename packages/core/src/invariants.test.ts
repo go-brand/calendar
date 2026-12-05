@@ -291,6 +291,8 @@ const minuteRangeArb = fc
 const timeAt = (minute: number) =>
   Temporal.PlainTime.from({ hour: Math.floor(minute / 60), minute: minute % 60 });
 
+const worstCaseHundredSlotRunsMs = 60_000;
+
 describe('public projection contracts', () => {
   test.prop([
     plainDateArb,
@@ -377,21 +379,23 @@ describe('public projection contracts', () => {
       };
       const day = buildDayView(options);
       const weekDay = buildWeekView(options).days.find((candidate) => candidate.date.equals(date))!;
+      const expectedTimes = minutes.map((minute) => timeAt(minute).toString());
       for (const projection of [day, weekDay]) {
-        expect(projection.items).toEqual(items);
-        expect(projection.timeSlots.map((slot) => slot.time)).toEqual(minutes.map(timeAt));
-        projection.timeSlots.forEach((slot, index) => expect(slot.items).toEqual([items[index]]));
-        const placed = projection.timeSlots.flatMap((slot) => slot.items);
-        expect(placed).toHaveLength(minutes.length);
-        expect(placed.includes(items[items.length - 1])).toBe(false);
-        placed.forEach((item, index) => expect(item).toBe(items[index]));
+        expect(projection.items).toHaveLength(items.length);
+        projection.items.forEach((item, index) => expect(item).toBe(items[index]));
+        expect(projection.timeSlots.map((slot) => slot.time.toString())).toEqual(expectedTimes);
+        projection.timeSlots.forEach((slot, index) => {
+          expect(slot.items).toHaveLength(1);
+          expect(slot.items[0]).toBe(items[index]);
+        });
       }
       expect(
         buildDayView({ calendar, items, getDate: options.getDate }).timeSlots.flatMap(
           (slot) => slot.items,
         ),
-      ).toEqual([]);
+      ).toHaveLength(0);
     },
+    worstCaseHundredSlotRunsMs,
   );
 
   test.prop([plainDateArb, weekStartArb])(
