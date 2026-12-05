@@ -6,7 +6,7 @@ The [recursive decision record](2026-10-08-library-direction.md) assesses every 
 
 | Plan | Outcome | Priority | Effort | Risk | Depends on | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| [006](006-restore-verification.md) | Compatible tooling, full runtime coverage, docs/release verification | P1 | S | Medium | — | IMPLEMENTED — local Node 20/22 passed; remote CI pending |
+| [006](006-restore-verification.md) | Compatible tooling, full runtime coverage, docs/release verification | P1 | S | Medium | — | DONE — GitHub Actions Node 20/22 green on #8 |
 | [007](007-trustworthy-agent-docs.md) | Truthful public guidance and usable, checked example source | P1 | M | Medium | 006 | DONE |
 | [008](008-preserve-react-composition.md) | Bounded core/React interoperability repairs | P2 | M | Medium | 006 | DONE |
 | [009](009-verify-package-contracts.md) | Correct dual-format declarations and packed-consumer contracts | P2 | S/M | Low–medium | 006 | DONE |
