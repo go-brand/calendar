@@ -50,7 +50,7 @@
   "homepage": "https://calendar.gobrand.app",
   "scripts": {
     "build": "tsup",
-    "test": "vitest",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

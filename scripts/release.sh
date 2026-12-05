@@ -55,9 +55,12 @@ fi
 
 echo -e "${GREEN}Starting release process...${NC}"
 
+echo "Checking the lockfile matches package.json..."
+pnpm install --frozen-lockfile
+
 # Run tests (packages only, not apps)
 echo "Running tests..."
-pnpm -r --filter './packages/*' run test --run
+pnpm -r --filter './packages/*' run test
 
 # Run type check
 echo "Running type check..."

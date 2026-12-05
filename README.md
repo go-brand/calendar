@@ -74,5 +74,5 @@ Use pnpm 11.28.10 (pinned in `package.json`; it needs Node 22.13+). Before openi
 ```bash
 pnpm install --frozen-lockfile
 pnpm build && pnpm typecheck && pnpm lint && pnpm format:check
-pnpm test --run && pnpm test:docs && pnpm verify:packages
+pnpm test && pnpm test:docs && pnpm verify:packages
 ```
