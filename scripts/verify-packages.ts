@@ -213,11 +213,13 @@ try {
         consumerDirectory,
       );
     }
-    const nativeExports = {
+    const runtimeExports = {
+      '@gobrand/calendar-core': ['createCalendar', 'buildMonthView', 'layoutTimedEvents'],
+      '@gobrand/react-calendar': ['useCreateCalendar', 'useCalendarGrid', 'buildMonthView'],
       '@gobrand/calendar-core/native': ['createCalendar', 'buildMonthView', 'layoutTimedEvents'],
       '@gobrand/react-calendar/native': ['useCreateCalendar', 'useCalendarGrid', 'buildMonthView'],
     };
-    for (const [name, exports] of Object.entries(nativeExports)) {
+    for (const [name, exports] of Object.entries(runtimeExports)) {
       const load = format === 'import' ? `await import('${name}')` : `require('${name}')`;
       run(
         'node',
