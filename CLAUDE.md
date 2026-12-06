@@ -1,16 +1,4 @@
-- This is GoBrand Calendar (`@gobrand/calendar-core`, `@gobrand/react-calendar`): headless month, week, and day calendars built on the Temporal API.
-- Tech stack: TypeScript, Vitest for testing, tsup for building, published as npm package.
-- This library exclusively uses the Temporal API for building calendars. No Date objects, no date-fns, no moment.js.
-- **Testing**: Use `pnpm test --run` to run tests once and exit (instead of watch mode). For specific tests: `pnpm test <name> --run`
-- **`packages/core/src/types.ts`** - Calendar types built on the Temporal polyfill declarations
-- **Release process**: Use `pnpm release <patch|minor|major>` to publish new versions. The script runs tests, type checks, builds, bumps version, and pushes a tag; CI publishes both packages through npm trusted publishing (OIDC, no npm token; see `PUBLISHING.md`).
-  - **IMPORTANT**: After changing package.json dependencies, always run `pnpm install` to update pnpm-lock.yaml before releasing. CI uses frozen lockfile and will fail if lockfile is out of sync.
-- **Minimal API surface**
-- **Zero abstractions**: Direct use of Temporal API primitives.
-- **Type-safe**: Full TypeScript support with proper Temporal types
-- **Polyfill included**: Uses `@js-temporal/polyfill` for browser compatibility
-- **Rob Pike's principles**: Always aim for idiomatic code. Simple, clear, direct. No unnecessary complexity or "future-proofing"
-- Function signatures should be obvious: take what you need, return what you produce
-- No error handling for impossible states: trust the Temporal API primitives
-- Keep existing public configuration signatures; use direct, explicit parameters for standalone helpers
-- Code should read like documentation: the implementation should explain itself
+- The calendar never converts event timezones; callers map their data with `getDate`/`getStart`. Keep it that way.
+- Keep the API small and direct: no new exports, options, or helpers for what Temporal already does in one line.
+- Reject wrong inputs where they enter, with an error that names the option, says what was received, and how to fix it. Do not guard states the types already rule out.
+- Done means `pnpm build && pnpm typecheck && pnpm lint && pnpm test && pnpm test:docs` pass.
