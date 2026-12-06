@@ -1,0 +1,34 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "overrides": [
+    {
+      "files": ["packages/*/src/**/*.ts", "packages/*/src/**/*.tsx"],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "Date",
+            "message": "JavaScript Date is not used in this library. It has no timezone or calendar-date type, so it reintroduces the bugs Calendar exists to remove. Fix: use the matching Temporal type (PlainDate, PlainTime, ZonedDateTime, Instant)."
+          }
+        ],
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              { "name": "date-fns", "message": "Date libraries are not used here. Calendar is built only on Temporal. Fix: use Temporal methods (add, subtract, until, toLocaleString)." },
+              { "name": "moment", "message": "Date libraries are not used here. Calendar is built only on Temporal. Fix: use Temporal methods (add, subtract, until, toLocaleString)." },
+              { "name": "dayjs", "message": "Date libraries are not used here. Calendar is built only on Temporal. Fix: use Temporal methods (add, subtract, until, toLocaleString)." },
+              { "name": "luxon", "message": "Date libraries are not used here. Calendar is built only on Temporal. Fix: use Temporal methods (add, subtract, until, toLocaleString)." }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/*/src/**/*.test.ts", "packages/*/src/**/*.test.tsx"],
+      "rules": {
+        "no-restricted-globals": "off"
+      }
+    }
+  ]
+}
