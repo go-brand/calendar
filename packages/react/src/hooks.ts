@@ -100,8 +100,6 @@ const constantSnapshot = () => '';
 
 function useCalendarSubscription(calendar: AnyCalendarController | null) {
   const source = useMemo(() => {
-    // Hook-owned state is synchronized by useCreateCalendar. Never observe its
-    // transient controlled proposals through an external-store snapshot.
     if (!calendar || ownedCalendars.has(calendar)) {
       return { subscribe: noSubscription, snapshot: constantSnapshot };
     }
@@ -197,8 +195,7 @@ export function useCreateCalendar<const TViews extends NonEmptyCalendarViews, TI
       ownedCalendars.add(created);
       return created;
     },
-    // View geometry and Temporal values use stable value signatures intentionally.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- view geometry and Temporal values are keyed by their value signatures
     [signature, dateSignature, resolvedView, timeZone, weekStartsOn, controlledRevision],
   );
 

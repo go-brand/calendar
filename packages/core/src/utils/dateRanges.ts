@@ -28,17 +28,14 @@ export function getMonthDateRange(
   let end: Temporal.PlainDate;
 
   if (bounds === 'calendar') {
-    // Calendar grid: includes days from previous/next months to fill the grid
     const startDayOfWeek = firstOfMonth.dayOfWeek;
     const daysToSubtract = (startDayOfWeek - weekStartsOn + 7) % 7;
     start = firstOfMonth.subtract({ days: daysToSubtract });
 
     const endDayOfWeek = lastOfMonth.dayOfWeek;
-    // +7 keeps the modulo expression non-negative for the Temporal 1..7 weekday values.
     const daysToAdd = (weekStartsOn + 6 - endDayOfWeek + 7) % 7;
     end = lastOfMonth.add({ days: daysToAdd });
   } else {
-    // Strict: only the actual month days
     start = firstOfMonth;
     end = lastOfMonth;
   }

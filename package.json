@@ -11,8 +11,8 @@
     "test": "pnpm --filter \"./packages/*\" run test",
     "test:docs": "tsx --test scripts/doc-results.test.ts scripts/release-gate.test.mjs scripts/generate-docs.test.ts scripts/calendar-site-contract.test.ts scripts/verify-packages.test.ts apps/www/src/lib/agent-response.test.ts apps/www/src/lib/homepage.test.ts",
     "typecheck": "pnpm -r run typecheck",
-    "lint": "oxlint packages/core/src packages/react/src scripts apps/www/src --react-plugin --deny-warnings",
-    "format:check": "oxfmt --check packages/core/src/core/calendar.ts packages/core/src/core/projections.ts packages/core/src/index.ts packages/core/src/types.ts packages/core/src/utils/dateRanges.ts packages/react/src/index.ts packages/react/src/hooks.ts packages/react/src/native.ts packages/react/src/core-runtime.ts packages/react/src/core-runtime.native.ts packages/react/tsup.config.ts scripts/generate-docs.ts scripts/verify-packages.ts",
+    "lint": "oxlint packages/core/src packages/react/src scripts apps/www/src --react-plugin --deny-warnings && tsx scripts/check-comments.ts packages/core/src packages/react/src",
+    "format:check": "oxfmt --check packages/core/src/core/calendar.ts packages/core/src/core/projections.ts packages/core/src/index.ts packages/core/src/types.ts packages/core/src/utils/dateRanges.ts packages/react/src/index.ts packages/react/src/hooks.ts packages/react/src/native.ts packages/react/src/core-runtime.ts packages/react/src/core-runtime.native.ts packages/react/tsup.config.ts scripts/check-comments.ts scripts/generate-docs.ts scripts/verify-packages.ts",
     "verify:packages": "tsx scripts/verify-packages.ts",
     "release": "bash scripts/release.sh",
     "generate:docs": "tsx scripts/generate-docs.ts"
