@@ -11,7 +11,7 @@ export function baseOptions(): BaseLayoutProps {
           >
             [ )
           </span>
-          GoBrand Calendar
+          PostFast Calendar
         </span>
       ),
     },

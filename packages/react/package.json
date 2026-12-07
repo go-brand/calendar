@@ -48,6 +48,10 @@
     "url": "https://github.com/go-brand/calendar/issues"
   },
   "homepage": "https://calendar.gobrand.app",
+  "author": {
+    "name": "PostFast",
+    "url": "https://post.fast"
+  },
   "scripts": {
     "build": "tsup",
     "test": "vitest run",
