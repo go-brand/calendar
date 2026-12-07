@@ -16,7 +16,7 @@ export const Route = createFileRoute('/')({
       { property: 'og:description', content: HOME_PAGE_META.description },
       { property: 'og:type', content: 'website' },
       { property: 'og:url', content: HOME_PAGE_META.canonicalUrl },
-      { property: 'og:site_name', content: 'GoBrand Calendar' },
+      { property: 'og:site_name', content: 'PostFast Calendar' },
       { name: 'twitter:card', content: 'summary' },
       { name: 'twitter:title', content: HOME_PAGE_META.title },
       { name: 'twitter:description', content: HOME_PAGE_META.description },
@@ -43,6 +43,21 @@ function Home() {
           <TiempoCallout />
         </div>
       </main>
+      <footer className="border-t border-fd-border px-4 py-8 text-center text-sm text-fd-muted-foreground">
+        Open source under MIT. Sponsored by{' '}
+        <a className="text-fd-foreground hover:underline" href="https://post.fast?ref=calendar">
+          PostFast
+        </a>
+        ,{' '}
+        <a className="text-fd-foreground hover:underline" href="https://usesupportbox.com?ref=calendar">
+          Supportbox
+        </a>{' '}
+        and{' '}
+        <a className="text-fd-foreground hover:underline" href="https://maccimo.com?ref=calendar">
+          Maccimo
+        </a>
+        .
+      </footer>
     </HomeLayout>
   );
 }

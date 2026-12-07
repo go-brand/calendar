@@ -1,12 +1,21 @@
-# GoBrand Calendar
+<div align="center">
+
+# PostFast Calendar
+
+**The headless Temporal calendar for TypeScript and React.**<br>
+Month, week, and day views without `Date` bugs, CSS lock-in, or event schema lock-in. Bring your own markup, styling, and drag-and-drop library.
 
 [![npm version](https://img.shields.io/npm/v/@gobrand/calendar-core.svg)](https://www.npmjs.com/package/@gobrand/calendar-core)
 [![CI](https://github.com/go-brand/calendar/actions/workflows/ci.yml/badge.svg)](https://github.com/go-brand/calendar/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-**The headless Temporal calendar for TypeScript and React.**
+👉 **[Documentation](https://calendar.gobrand.app/docs)** · [First calendar](https://calendar.gobrand.app/docs/first-calendar) · [Core API](https://calendar.gobrand.app/docs/core) · [llms.txt](https://calendar.gobrand.app/llms.txt)
 
-Month, week, and day views without `Date` bugs, CSS lock-in, or event schema lock-in. Bring your own markup, styling, and drag-and-drop library.
+<sub>Built and maintained by the team behind <a href="https://post.fast?ref=calendar"><b>PostFast</b></a>.</sub>
+
+</div>
+
+## Why PostFast Calendar
 
 - **Tiny & tree-shakeable** — ~5 KB gzipped core, ~3 KB gzipped React, `sideEffects: false`, and zero-polyfill `/native` entrypoints.
 - **Zero `Date` bugs** — Built exclusively on Temporal with explicit timezones, DST-safe math, and half-open visible ranges.
@@ -22,6 +31,11 @@ pnpm add @gobrand/react-calendar @js-temporal/polyfill
 # Core only (framework-agnostic)
 pnpm add @gobrand/calendar-core @js-temporal/polyfill
 ```
+
+| Package | What it is |
+|---|---|
+| [`@gobrand/react-calendar`](https://www.npmjs.com/package/@gobrand/react-calendar) | React hooks, provider, and accessible keyboard grid |
+| [`@gobrand/calendar-core`](https://www.npmjs.com/package/@gobrand/calendar-core) | Framework-agnostic calendar engine, projections, and layout math |
 
 ## Quick start
 
@@ -63,9 +77,35 @@ Using native `globalThis.Temporal`? Import from `@gobrand/react-calendar/native`
 - [Core API & layout helpers](https://calendar.gobrand.app/docs/core)
 - [Agent docs (`llms.txt`)](https://calendar.gobrand.app/llms.txt)
 
+Need timezone-safe date math too? Pair it with [tiempo](https://github.com/go-brand/tiempo), date-fns-style functions for the Temporal API.
+
+## Sponsors
+
+PostFast Calendar is free and MIT licensed, kept that way by these products:
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <a href="https://post.fast?ref=calendar"><img src="https://post.fast/og-image.png" alt="PostFast: modern social media management" width="260"></a><br>
+      <a href="https://post.fast?ref=calendar"><b>PostFast</b></a><br>
+      <sub>Schedule social media posts from Claude, ChatGPT and Codex.</sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://usesupportbox.com?ref=calendar"><img src="https://usesupportbox.com/og.png" alt="Supportbox: one support inbox for all your products" width="260"></a><br>
+      <a href="https://usesupportbox.com?ref=calendar"><b>Supportbox</b></a><br>
+      <sub>One support inbox for all your products.</sub>
+    </td>
+    <td align="center" width="33%">
+      <a href="https://maccimo.com?ref=calendar"><img src="https://maccimo.com/og/home.png" alt="Maccimo: the best apps for your Mac" width="260"></a><br>
+      <a href="https://maccimo.com?ref=calendar"><b>Maccimo</b></a><br>
+      <sub>Fast, private, native Mac apps built for Apple Silicon.</sub>
+    </td>
+  </tr>
+</table>
+
 ## License
 
-MIT © [Ruben Costa](https://x.com/PonziChad) / [Go Brand](https://gobrand.app)
+MIT © [Ruben Costa](https://x.com/PonziChad) / [PostFast](https://post.fast?ref=calendar)
 
 ## Contributing
 
