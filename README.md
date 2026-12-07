@@ -1,6 +1,6 @@
 <div align="center">
 
-# PostFast Calendar
+# Postfast Calendar
 
 **The headless Temporal calendar for TypeScript and React.**<br>
 Month, week, and day views without `Date` bugs, CSS lock-in, or event schema lock-in. Bring your own markup, styling, and drag-and-drop library.
@@ -11,11 +11,11 @@ Month, week, and day views without `Date` bugs, CSS lock-in, or event schema loc
 
 👉 **[Documentation](https://calendar.gobrand.app/docs)** · [First calendar](https://calendar.gobrand.app/docs/first-calendar) · [Core API](https://calendar.gobrand.app/docs/core) · [llms.txt](https://calendar.gobrand.app/llms.txt)
 
-<sub>Built and maintained by the team behind <a href="https://post.fast?ref=calendar"><b>PostFast</b></a>.</sub>
+<sub>Built and maintained by the team behind <a href="https://post.fast?ref=calendar"><b>Postfast</b></a>.</sub>
 
 </div>
 
-## Why PostFast Calendar
+## Why Postfast Calendar
 
 - **Tiny & tree-shakeable** — ~5 KB gzipped core, ~3 KB gzipped React, `sideEffects: false`, and zero-polyfill `/native` entrypoints.
 - **Zero `Date` bugs** — Built exclusively on Temporal with explicit timezones, DST-safe math, and half-open visible ranges.
@@ -81,13 +81,13 @@ Need timezone-safe date math too? Pair it with [tiempo](https://github.com/go-br
 
 ## Sponsors
 
-PostFast Calendar is free and MIT licensed, kept that way by these products:
+Postfast Calendar is free and MIT licensed, kept that way by these products:
 
 <table>
   <tr>
     <td align="center" width="33%">
-      <a href="https://post.fast?ref=calendar"><img src="https://post.fast/og-image.png" alt="PostFast: modern social media management" width="260"></a><br>
-      <a href="https://post.fast?ref=calendar"><b>PostFast</b></a><br>
+      <a href="https://post.fast?ref=calendar"><img src="https://post.fast/og-image.png" alt="Postfast: modern social media management" width="260"></a><br>
+      <a href="https://post.fast?ref=calendar"><b>Postfast</b></a><br>
       <sub>Schedule social media posts from Claude, ChatGPT and Codex.</sub>
     </td>
     <td align="center" width="33%">
@@ -105,7 +105,7 @@ PostFast Calendar is free and MIT licensed, kept that way by these products:
 
 ## License
 
-MIT © [Ruben Costa](https://x.com/PonziChad) / [PostFast](https://post.fast?ref=calendar)
+MIT © [Ruben Costa](https://x.com/PonziChad) / [Postfast](https://post.fast?ref=calendar)
 
 ## Contributing
 

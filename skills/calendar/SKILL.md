@@ -3,7 +3,7 @@ name: calendar
 description: Use when building a month, week, or day calendar, a date picker, or a scheduling view in React or TypeScript with @gobrand/react-calendar or @gobrand/calendar-core. Covers events on the right day across timezones, time slots, overlapping and multi-day event layout, drag-and-drop time math, keyboard grid navigation, URL state, and querying the visible range.
 ---
 
-# PostFast Calendar
+# Postfast Calendar
 
 Headless month, week, and day calendars built on Temporal. You render the markup; Calendar keeps the date and view, navigates, builds each grid, places your events, and lays out overlapping and multi-day events.
 
@@ -118,7 +118,7 @@ When each view fetches its own data, keep the controller above the Suspense boun
 
 | Documentation topic | Description |
 |----------|-------------|
-| [Installation](https://calendar.gobrand.app/docs/installation) | Install PostFast React Calendar. |
+| [Installation](https://calendar.gobrand.app/docs/installation) | Install Postfast React Calendar. |
 | [Your first calendar](https://calendar.gobrand.app/docs/first-calendar) | Build a month calendar with navigation in one hook. |
 | [Data and Suspense](https://calendar.gobrand.app/docs/data-and-suspense) | Keep calendar controls available while a view loads its events. |
 | [Timezones and visible ranges](https://calendar.gobrand.app/docs/timezones-and-ranges) | Show the right day in every timezone and query exactly what is on screen. |
@@ -140,7 +140,7 @@ When each view fetches its own data, keep the controller above the Suspense boun
 
 | Documentation topic | Description |
 |----------|-------------|
-| [Installation](https://calendar.gobrand.app/docs/core/installation) | Install PostFast Calendar Core. |
+| [Installation](https://calendar.gobrand.app/docs/core/installation) | Install Postfast Calendar Core. |
 | [createCalendar](https://calendar.gobrand.app/docs/core/create-calendar) | Create a calendar with its date, view, timezone, and navigation. |
 | [View Projections](https://calendar.gobrand.app/docs/core/projections) | Turn the calendar and your data into month, week, or day views. |
 | [Visible ranges](https://calendar.gobrand.app/docs/core/visible-ranges) | The start and end to query for the dates on screen. |

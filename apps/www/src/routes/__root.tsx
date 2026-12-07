@@ -17,7 +17,7 @@ export const Route = createRootRoute({
         content: 'width=device-width, initial-scale=1',
       },
       {
-        title: 'PostFast Calendar — Temporal-first calendar engine',
+        title: 'Postfast Calendar — Temporal-first calendar engine',
       },
       {
         name: 'description',

@@ -4,7 +4,7 @@ export const AGENT_PROMPT = `Use @gobrand/react-calendar (React) or @gobrand/cal
 
 export const HOME_PAGE_META = {
   title:
-    'PostFast Calendar: month, week, and day calendars for React and TypeScript, built on Temporal',
+    'Postfast Calendar: month, week, and day calendars for React and TypeScript, built on Temporal',
   description:
     'Headless month, week, and day calendar views for React and TypeScript, built on Temporal. Timezones, daylight saving, overlapping events, and keyboard navigation handled. Docs with llms.txt and an Agent Skill.',
   canonicalUrl: 'https://calendar.gobrand.app/',
@@ -15,17 +15,17 @@ export const HOME_PAGE_STRUCTURED_DATA = {
   '@graph': [
     {
       '@type': 'WebSite',
-      name: 'PostFast Calendar',
+      name: 'Postfast Calendar',
       url: HOME_PAGE_META.canonicalUrl,
       description: HOME_PAGE_META.description,
     },
     {
       '@type': 'SoftwareSourceCode',
-      name: 'PostFast Calendar',
+      name: 'Postfast Calendar',
       description: HOME_PAGE_META.description,
       url: HOME_PAGE_META.canonicalUrl,
       codeRepository: 'https://github.com/go-brand/calendar',
-      author: { '@type': 'Organization', name: 'PostFast', url: 'https://post.fast' },
+      author: { '@type': 'Organization', name: 'Postfast', url: 'https://post.fast' },
       programmingLanguage: 'TypeScript',
       license: 'https://opensource.org/license/mit',
       runtimePlatform: ['Node.js', 'Web browser'],
