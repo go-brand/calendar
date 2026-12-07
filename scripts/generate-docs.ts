@@ -172,7 +172,7 @@ function generateLlmsTxt(docs: DocFile[]): void {
   console.log('Generating llms.txt...');
 
   const lines: string[] = [
-    '# PostFast Calendar',
+    '# Postfast Calendar',
     '',
     '> Headless month, week, and day calendars built on Temporal. `@gobrand/react-calendar` for React, `@gobrand/calendar-core` for anything else.',
     '',
@@ -241,7 +241,7 @@ function generateSkillMd(docs: DocFile[]): string {
     'description: Use when building a month, week, or day calendar, a date picker, or a scheduling view in React or TypeScript with @gobrand/react-calendar or @gobrand/calendar-core. Covers events on the right day across timezones, time slots, overlapping and multi-day event layout, drag-and-drop time math, keyboard grid navigation, URL state, and querying the visible range.',
     '---',
     '',
-    '# PostFast Calendar',
+    '# Postfast Calendar',
     '',
     'Headless month, week, and day calendars built on Temporal. You render the markup; Calendar keeps the date and view, navigates, builds each grid, places your events, and lays out overlapping and multi-day events.',
     '',
@@ -440,7 +440,7 @@ function generateAgentMarkdown(docs: DocFile[]): Readonly<Record<string, string>
   }
   const markdownByPath: Record<string, string> = {
     '/': [
-      '# PostFast Calendar',
+      '# Postfast Calendar',
       '',
       '> Headless month, week, and day calendars built on Temporal.',
       '',
@@ -478,7 +478,7 @@ function generateLlmsFull(markdownByPath: Readonly<Record<string, string>>): voi
     .filter(([route]) => route.startsWith('/docs'))
     .map(([, markdown]) => markdown.trim());
   const content = [
-    '# PostFast Calendar',
+    '# Postfast Calendar',
     '',
     '> Complete documentation for @gobrand/react-calendar and @gobrand/calendar-core.',
     '',

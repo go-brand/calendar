@@ -6,7 +6,7 @@
       "type": "skill-md",
       "description": "Build Temporal-first month, week, and day calendar interfaces with @gobrand/calendar-core and @gobrand/react-calendar.",
       "url": "/.well-known/agent-skills/calendar/SKILL.md",
-      "digest": "sha256:2fc365a44c834cd872e0d32fc46b79eb8358cd5701a6c46c6a60b29f3f80f5fa"
+      "digest": "sha256:8658500c440f494c88c14ca0c0eb5236a89066b481ba42449ead671d83e8ed0c"
     }
   ]
 }

@@ -11,7 +11,7 @@ export function baseOptions(): BaseLayoutProps {
           >
             [ )
           </span>
-          PostFast Calendar
+          Postfast Calendar
         </span>
       ),
     },

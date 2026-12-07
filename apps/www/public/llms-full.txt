@@ -1,4 +1,4 @@
-# PostFast Calendar
+# Postfast Calendar
 
 > Complete documentation for @gobrand/react-calendar and @gobrand/calendar-core.
 
@@ -47,7 +47,7 @@ Only `month` is enabled, so `activeView` is a month. Add `week` or `day` when yo
 
 # Installation
 
-> Install PostFast React Calendar.
+> Install Postfast React Calendar.
 
 Canonical: https://calendar.gobrand.app/docs/installation
 
@@ -715,7 +715,7 @@ Next: [createCalendar](/docs/core/create-calendar), [view projections](/docs/cor
 
 # Installation
 
-> Install PostFast Calendar Core.
+> Install Postfast Calendar Core.
 
 Canonical: https://calendar.gobrand.app/docs/core/installation
 

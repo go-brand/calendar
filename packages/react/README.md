@@ -62,13 +62,13 @@ React 18 and 19 supported. [Read the documentation](https://calendar.gobrand.app
 
 ## Sponsors
 
-PostFast Calendar is free and MIT licensed, kept that way by these products:
+Postfast Calendar is free and MIT licensed, kept that way by these products:
 
 <table>
   <tr>
     <td align="center" width="33%">
-      <a href="https://post.fast?ref=calendar"><img src="https://post.fast/og-image.png" alt="PostFast: modern social media management" width="260"></a><br>
-      <a href="https://post.fast?ref=calendar"><b>PostFast</b></a><br>
+      <a href="https://post.fast?ref=calendar"><img src="https://post.fast/og-image.png" alt="Postfast: modern social media management" width="260"></a><br>
+      <a href="https://post.fast?ref=calendar"><b>Postfast</b></a><br>
       <sub>Schedule social media posts from Claude, ChatGPT and Codex.</sub>
     </td>
     <td align="center" width="33%">
@@ -86,4 +86,4 @@ PostFast Calendar is free and MIT licensed, kept that way by these products:
 
 ## License
 
-MIT © [Ruben Costa](https://x.com/PonziChad) / [PostFast](https://post.fast?ref=calendar)
+MIT © [Ruben Costa](https://x.com/PonziChad) / [Postfast](https://post.fast?ref=calendar)
