@@ -358,15 +358,24 @@ export function useCalendarGrid(options: UseCalendarGridOptions = {}): CalendarG
     onSelectDate,
   } = options;
 
-  const [uncontrolledFocused, setUncontrolledFocused] = useState<Temporal.PlainDate>(
-    () => controlledFocused ?? calendar.date,
-  );
-  const focusedDate = controlledFocused ?? uncontrolledFocused;
+  const [uncontrolledFocus, setUncontrolledFocus] = useState(() => ({
+    date: calendar.date,
+    calendarDate: calendar.date,
+  }));
+  const calendarMoved = !uncontrolledFocus.calendarDate.equals(calendar.date);
+  const requestedFocus =
+    controlledFocused ?? (calendarMoved ? calendar.date : uncontrolledFocus.date);
+  const visibleStart = calendar.visibleRange.start.toPlainDate();
+  const visibleEnd = calendar.visibleRange.end.toPlainDate();
+  const isVisible = (date: Temporal.PlainDate) =>
+    temporal.PlainDate.compare(date, visibleStart) >= 0 &&
+    temporal.PlainDate.compare(date, visibleEnd) < 0;
+  const focusedDate = isVisible(requestedFocus) ? requestedFocus : calendar.date;
   const pendingFocusRef = useRef<{ container: HTMLElement; date: string } | null>(null);
 
   const updateFocusedDate = (nextDate: Temporal.PlainDate) => {
     if (controlledFocused === undefined) {
-      setUncontrolledFocused(nextDate);
+      setUncontrolledFocus({ date: nextDate, calendarDate: calendar.date });
     }
     onFocusedDateChange?.(nextDate);
   };
@@ -389,12 +398,7 @@ export function useCalendarGrid(options: UseCalendarGridOptions = {}): CalendarG
     if (calendar.view === 'month') {
       return nextDate.month !== calendar.date.month || nextDate.year !== calendar.date.year;
     }
-    const rangeStart = calendar.visibleRange.start.toPlainDate();
-    const rangeEnd = calendar.visibleRange.end.toPlainDate();
-    return (
-      temporal.PlainDate.compare(nextDate, rangeStart) < 0 ||
-      temporal.PlainDate.compare(nextDate, rangeEnd) >= 0
-    );
+    return !isVisible(nextDate);
   };
 
   const getGridProps = <TProps extends Record<string, unknown> = Record<string, unknown>>(
@@ -406,6 +410,10 @@ export function useCalendarGrid(options: UseCalendarGridOptions = {}): CalendarG
     const onKeyDown: KeyboardEventHandler<HTMLElement> = (event: KeyboardEvent<HTMLElement>) => {
       userOnKeyDown?.(event);
       if (event.defaultPrevented) return;
+
+      const target = event.target as HTMLElement;
+      const isGridOrDayCell = target === event.currentTarget || target.matches('[data-date]');
+      if (!isGridOrDayCell) return;
 
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
