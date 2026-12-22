@@ -25,4 +25,6 @@ With `items`, the result also has `activeView`, the current month, week, or day 
 | `weekStartsOn` | `1` (Monday) through `7` (Sunday). Defaults to the locale's first day. |
 | `items`, `getDate`, `getStart` | Your events and where each one goes. |
 
-Use the calendar from the current render; it can change between renders. When rendering on the server, pass the same `date`, `view`, and `timeZone` on the server and the client.
+Use the calendar from the current render; it can change between renders.
+
+When rendering on the server, pass the same `date`, `view`, `timeZone`, and `weekStartsOn` on the server and the client, and pass a locale to `title()`. Left out, the week start and the title's language come from each machine's own locale, so the two renders can differ.
