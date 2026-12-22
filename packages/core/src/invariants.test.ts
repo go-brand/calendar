@@ -1,7 +1,14 @@
 import { test, fc } from '@fast-check/vitest';
 import { describe, expect, vi } from 'vitest';
 import { Temporal } from '@js-temporal/polyfill';
-import { createCalendar, buildMonthView, buildWeekView, buildDayView } from './index';
+import {
+  createCalendar,
+  buildMonthView,
+  buildWeekView,
+  buildDayView,
+  getTimePosition,
+  layoutTimedEvents,
+} from './index';
 import { getWeekDateRange, getMonthDateRange } from './utils/dateRanges';
 
 vi.setConfig({ testTimeout: 60_000 });
@@ -454,4 +461,52 @@ describe('public projection contracts', () => {
     expect(end.toPlainDate().equals(day.date.add({ days: 1 }))).toBe(true);
     expect(start.until(end, { largestUnit: 'hours' }).hours).toBe(hours);
   });
+});
+
+const clockChangeZoneArb = fc.constantFrom(
+  'America/New_York',
+  'Europe/Madrid',
+  'Australia/Lord_Howe',
+  'America/Sao_Paulo',
+  'America/Havana',
+  'UTC',
+);
+const clockChangeDateArb = fc
+  .constantFrom(
+    '2026-03-08',
+    '2026-11-01',
+    '2026-03-29',
+    '2026-10-25',
+    '2026-04-05',
+    '2026-10-04',
+    '2018-11-04',
+    '2026-07-10',
+  )
+  .map((iso) => Temporal.PlainDate.from(iso));
+
+describe('public timed layout invariants', () => {
+  test.prop([
+    clockChangeZoneArb,
+    clockChangeDateArb,
+    fc.integer({ min: 0, max: 1439 }),
+    fc.integer({ min: 1, max: 3000 }),
+  ])(
+    'places a timed event where getTimePosition places its start',
+    (timeZone, date, startMinutes, durationMinutes) => {
+      const start = date.toZonedDateTime({ timeZone }).add({ minutes: startMinutes });
+      fc.pre(start.toPlainDate().equals(date));
+      const end = start.add({ minutes: durationMinutes });
+
+      const laid = layoutTimedEvents([{ start, end }], {
+        date,
+        getStart: (event) => event.start,
+        getEnd: (event) => event.end,
+      });
+
+      expect(laid).toHaveLength(1);
+      expect(laid[0].top).toBe(getTimePosition(start));
+      expect(laid[0].height).toBeGreaterThan(0);
+      expect(laid[0].top + laid[0].height).toBeLessThanOrEqual(1 + 1e-9);
+    },
+  );
 });
