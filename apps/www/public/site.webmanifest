@@ -1,6 +1,6 @@
 {
-  "name": "gobrand-calendar-docs",
-  "short_name": "calendar",
+  "name": "Postfast Calendar",
+  "short_name": "Calendar",
   "description": "Build calendars using the Temporal API",
   "start_url": "/",
   "icons": [

@@ -34,8 +34,8 @@ calendar.title('en-US'); // "Aug 9 - Aug 15, 2026"
 | `date` | Today in `timeZone`. A `Temporal.PlainDate`. |
 | `view` | The first view in `views`. |
 | `timeZone` | The device timezone. An IANA name such as `'Europe/Madrid'`. |
-| `weekStartsOn` | The locale's first day. `1` is Monday through `7` is Sunday. |
+| `weekStartsOn` | The locale's first day, or Monday when the runtime does not report one. `1` is Monday through `7` is Sunday. |
 
-The calendar has `date`, `view`, `visibleRange`, `title()`, `next()`, `previous()`, `today()`, `setDate()`, `setView()`, and `subscribe()`.
+The calendar has `date`, `view`, `viewNames`, `views`, `timeZone`, `weekStartsOn`, `visibleRange`, `title()`, `next()`, `previous()`, `today()`, `setDate()`, `setView()`, and `subscribe()`.
 
-Inputs of the wrong type throw a `TypeError` that names what you passed, for example `date must be a Temporal.PlainDate, got String`.
+A `date`, `dayStart`, `dayEnd`, or `slotDuration` of the wrong type throws a `TypeError` that names what you passed, for example `date must be a Temporal.PlainDate, got String`.

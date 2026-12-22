@@ -17,7 +17,7 @@ Month, week, and day views without `Date` bugs, CSS lock-in, or event schema loc
 
 ## Why Postfast Calendar
 
-- **Tiny & tree-shakeable** — ~5 KB gzipped core, ~3 KB gzipped React, `sideEffects: false`, and zero-polyfill `/native` entrypoints.
+- **Tiny & tree-shakeable** — ~4 KB core plus ~2 KB for React, minified and gzipped, with `sideEffects: false`. The Temporal polyfill adds ~47 KB; the `/native` entrypoints leave it out.
 - **Zero `Date` bugs** — Built exclusively on Temporal with explicit timezones, DST-safe math, and half-open visible ranges.
 - **Headless, not bare** — Includes overlapping event collision layout, multi-day spanning bars, pointer time-snapping, and WAI-ARIA keyboard grid navigation.
 - **Built for humans and coding agents** — Small, typed API surface with [llms.txt](https://calendar.gobrand.app/llms.txt), full runnable TSX examples in [llms-full.txt](https://calendar.gobrand.app/llms-full.txt), and an installable Agent Skill (`npx skills add go-brand/calendar`).

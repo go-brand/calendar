@@ -22,7 +22,7 @@ With `items`, the result also has `activeView`, the current month, week, or day 
 | `defaultDate`, `defaultView` | Starting values. |
 | `date`, `onDateChange`, `view`, `onViewChange` | [Controlled state](/docs/controlled-state). |
 | `timeZone` | IANA name. Defaults to the device timezone. |
-| `weekStartsOn` | `1` (Monday) through `7` (Sunday). Defaults to the locale's first day. |
+| `weekStartsOn` | `1` (Monday) through `7` (Sunday). Defaults to the locale's first day, or Monday when the runtime does not report one. |
 | `items`, `getDate`, `getStart` | Your events and where each one goes. |
 
 Use the calendar from the current render; it can change between renders.

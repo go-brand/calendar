@@ -60,4 +60,4 @@ type DayView<TItem> = {
 
 With more than one view enabled, `activeView` is a union of those views. Check `activeView.name` to render the right one. Each view also has a `view` field with the same value; prefer `name`.
 
-`CalendarController` holds `date`, `view`, `viewNames`, `visibleRange`, `title()`, `next()`, `previous()`, `today()`, `setDate()`, `setView()`, and `subscribe()`.
+`CalendarController` holds `date`, `view`, `viewNames`, `views`, `timeZone`, `weekStartsOn`, `visibleRange`, `title()`, `next()`, `previous()`, `today()`, `setDate()`, `setView()`, and `subscribe()`.

@@ -21,11 +21,11 @@ Where `globalThis.Temporal` is built in, import from `@gobrand/react-calendar/na
 
 - `getDate` returns the `Temporal.PlainDate` an event is on. For a timed event, convert it to the calendar timezone first: `event.start.withTimeZone(timeZone).toPlainDate()`.
 - `getStart` returns a `Temporal.ZonedDateTime` in the calendar timezone. Derive it from the same value as `getDate`.
-- The calendar timezone does not convert events. Set `timeZone` explicitly for server rendering or for anyone else's calendar.
+- The calendar timezone does not convert events. Set `timeZone` explicitly for server rendering or for anyone else's calendar. On a server, also set `weekStartsOn` and pass a locale to `title()`.
 - Query with `visibleRange`: `>= start` and `< end`.
 - `weekStartsOn` is `1` (Monday) through `7` (Sunday), not `0` for Sunday.
 - Enable a view with `true`; leave it out to disable it. Week and day take `dayStart`, `dayEnd` (`Temporal.PlainTime`) and `slotDuration` (`Temporal.Duration`).
-- Wrong Temporal types throw a `TypeError` that names the type received. Convert, do not cast.
+- A wrong type for `date`, `dayStart`, `dayEnd`, `slotDuration`, or an accessor result throws a `TypeError` that names the type received. Convert, do not cast.
 - Use the calendar from the current render; subscribe in an effect that depends on `[calendar]`.
 
 ## Quick start
@@ -86,9 +86,9 @@ function Calendar() {
 | `buildMonthView({ calendar, items?, getDate? })` | Project arbitrary records onto a month grid. |
 | `buildWeekView({ calendar, items?, getDate?, getStart? })` | Project records onto a 7-day week and optional time slots. |
 | `buildDayView({ calendar, items?, getDate?, getStart? })` | Project records onto a single day and time slots. |
-| `layoutTimedEvents(items, options)` | DST-safe normalized `top`/`height` and overlapping `column`/`columns` geometry. |
+| `layoutTimedEvents(items, options)` | DST-safe normalized `top`/`height` and overlapping `column`/`columns` geometry. Pass `timeZone` when events use different ones. |
 | `layoutMultiDayEvents(items, options)` | Multi-day spanning bar `startCol`, `span`, `row`, `continuesBefore`, `continuesAfter`. |
-| `getTimePosition(time, config?)` | Normalized `[0, 1]` position for current-time indicators. |
+| `getTimePosition(time, config?)` | Position for current-time indicators: `0` to `1` inside the visible hours, outside that range before or after them. |
 | `snapTimeFromPosition(ratio, config?)` | Snap a pointer ratio to the nearest `Temporal.PlainTime` slot. |
 | `moveEvent(start, end, targetStart)` | Duration-preserving move (BigInt nanosecond exact) for DnD. |
 | `resizeEvent(start, end, nextEnd, minDuration?)` | Min-duration-safe resize for DnD. |

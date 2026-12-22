@@ -32,7 +32,9 @@ function AccessibleMonth() {
 }
 ```
 
-One visible day is always reachable with Tab, including after `next()`, `today()`, or a view change. Keys pressed in buttons or inputs inside a day cell are left to those controls.
+One visible day is always reachable with Tab, including after `next()`, `today()`, or a view change. `ArrowUp` and `ArrowDown` move by a week in the month view and by a day in the week and day views.
+
+To put buttons or inputs inside a day, render the cell as a `<div>`. The grid ignores keys pressed in those controls. A click on one still selects the day, so call `event.stopPropagation()` in its click handler if you don't want that. Activating a button with `Enter` or `Space` counts as a click.
 
 ## Context support
 
@@ -48,3 +50,5 @@ const { getGridProps, getDayCellProps } = useCalendarGrid({ onSelectDate });
 - `focusedDate` / `onFocusedDateChange` — Optional controlled focus state. When the date is not on screen, the calendar's date takes focus instead.
 - `selectedDate` — Marks the matching cell with `aria-selected="true"`.
 - `onSelectDate` — Called on cell click or `Enter` / `Space` key press.
+
+The hook also returns `focusedDate` and `setFocusedDate(date)`.

@@ -14,7 +14,7 @@ const calendar = useCreateCalendar({
 
 It decides the starting date, `today()`, `isToday`, and the visible range. Leave it out to use the device's timezone; set it when rendering on a server or showing someone else's calendar.
 
-On a server, set `weekStartsOn` too. It defaults to the first day of the week in the machine's locale, which may not match your visitor's.
+On a server, set `weekStartsOn` too. It defaults to the first day of the week in the machine's locale, or Monday when the runtime does not report one, which may not match your visitor's.
 
 ## Query what is on screen
 
@@ -30,7 +30,7 @@ await db.event.findMany({
 })
 ```
 
-Both are local midnights, so a day that daylight saving makes 23 or 25 hours long is still exactly one day.
+Both are the start of a day in the calendar's timezone, so a day that daylight saving makes 23 or 25 hours long is still exactly one day.
 
 ## Put events on the right day
 

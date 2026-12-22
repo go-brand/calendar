@@ -5,17 +5,21 @@ description: Keep the calendar's date and view in the URL or your own state.
 
 Pass `date` and `view` to control them, like a React input. Use `defaultDate` and `defaultView` to set only the starting values.
 
+`onDateChange` runs only when you pass `date`, and `onViewChange` only when you pass `view`.
+
 | State | Controlled | Starting value only |
 | --- | --- | --- |
 | Date | `date` / `onDateChange` | `defaultDate` |
 | View | `view` / `onViewChange` | `defaultView` |
 
+A URL holds text, so convert the date in both directions:
+
 ```tsx
 const calendar = useCreateCalendar({
   views: { month: true, week: true },
-  date: search.date,
+  date: Temporal.PlainDate.from(search.date),
   view: search.view,
-  onDateChange: date => navigate({ search: previous => ({ ...previous, date }) }),
+  onDateChange: date => navigate({ search: previous => ({ ...previous, date: date.toString() }) }),
   onViewChange: view => navigate({ search: previous => ({ ...previous, view }) }),
 })
 ```
