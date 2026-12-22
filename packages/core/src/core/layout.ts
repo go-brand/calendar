@@ -9,7 +9,7 @@ import type {
 
 const NANOSECONDS_PER_DAY = 86_400_000_000_000n;
 
-function plainTimeToNs(time: Temporal.PlainTime): bigint {
+export function plainTimeToNs(time: Temporal.PlainTime): bigint {
   return (
     BigInt(time.hour) * 3_600_000_000_000n +
     BigInt(time.minute) * 60_000_000_000n +

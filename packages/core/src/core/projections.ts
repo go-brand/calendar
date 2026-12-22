@@ -13,6 +13,7 @@ import type {
 } from '../types';
 import { expectTemporal } from '../utils/expectTemporal';
 import { getCalendarMetadata } from './calendar';
+import { plainTimeToNs } from './layout';
 
 type ProjectionOptions<TViews extends NonEmptyCalendarViews, TItem> = {
   calendar: CalendarController<TViews>;
@@ -76,28 +77,31 @@ function buildTimeSlots<TItem>(
     const wrapped = Temporal.PlainTime.compare(candidateEnd, slotStart) <= 0;
     const slotEnd =
       wrapped || Temporal.PlainTime.compare(candidateEnd, dayEnd) > 0 ? dayEnd : candidateEnd;
-    const slotItems = getStart
-      ? items.filter((item) => {
-          const start = getStart(item);
-          expectTemporal(start, 'ZonedDateTime', 'getStart result');
-          const itemTime = start.toPlainTime();
-          return (
-            Temporal.PlainTime.compare(itemTime, slotStart) >= 0 &&
-            Temporal.PlainTime.compare(itemTime, slotEnd) < 0
-          );
-        })
-      : [];
-
     slots.push({
       id: `${date.toString()}-${slotStart.toString()}`,
       hour: slotStart.hour,
       minute: slotStart.minute,
       time: slotStart,
-      items: slotItems,
+      items: [],
     });
 
     if (wrapped || Temporal.PlainTime.compare(slotEnd, slotStart) <= 0) break;
     slotStart = slotEnd;
+  }
+
+  if (!getStart || slots.length === 0) return slots;
+
+  const slotStarts = slots.map((slot) => plainTimeToNs(slot.time));
+  const dayEndNs = plainTimeToNs(dayEnd);
+  for (const item of items) {
+    const start = getStart(item);
+    expectTemporal(start, 'ZonedDateTime', 'getStart result');
+    const itemNs = plainTimeToNs(start.toPlainTime());
+    if (itemNs < slotStarts[0] || itemNs >= dayEndNs) continue;
+
+    let slotIndex = slots.length - 1;
+    while (slotStarts[slotIndex] > itemNs) slotIndex -= 1;
+    slots[slotIndex].items.push(item);
   }
 
   return slots;

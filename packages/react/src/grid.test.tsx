@@ -1,5 +1,7 @@
 import { Temporal } from '@js-temporal/polyfill';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createPortal } from 'react-dom';
 import { describe, expect, it, vi } from 'vitest';
 import {
   buildMonthView,
@@ -48,7 +50,116 @@ function MonthGridHarness({
   );
 }
 
+function SwitchableGridHarness({ onChipClick }: { onChipClick?: () => void }) {
+  const calendar = useCreateCalendar({
+    views: { month: true, week: true },
+    defaultDate: Temporal.PlainDate.from('2026-07-15'),
+    timeZone: 'UTC',
+    weekStartsOn: 1,
+  });
+  const month = useCalendarView({ view: 'month', calendar });
+  const week = useCalendarView({ view: 'week', calendar });
+  const { getGridProps, getDayCellProps } = useCalendarGrid({ calendar });
+  const rows = calendar.view === 'week' ? [week.days] : month.weeks;
+
+  return (
+    <div>
+      <button type="button" onClick={() => calendar.next()}>
+        Next
+      </button>
+      <button type="button" onClick={() => calendar.previous()}>
+        Previous
+      </button>
+      <button type="button" onClick={() => calendar.setView('week')}>
+        Week
+      </button>
+      <div {...getGridProps()}>
+        {rows.map((row, rowIndex) => (
+          <div key={rowIndex} role="row">
+            {row.map((day) => (
+              <div key={day.id} {...getDayCellProps(day.date)}>
+                {day.date.day}
+                {day.date.toString() === '2026-07-15' && (
+                  <>
+                    <button type="button" onClick={onChipClick}>
+                      chip
+                    </button>
+                    {createPortal(<input aria-label="note" />, document.body)}
+                  </>
+                )}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function tabStops() {
+  return Array.from(document.querySelectorAll('[role="gridcell"][tabindex="0"]'), (cell) =>
+    cell.getAttribute('data-date'),
+  );
+}
+
+function cellFor(date: string) {
+  return document.querySelector(`[data-date="${date}"]`) as HTMLElement;
+}
+
 describe('useCalendarGrid', () => {
+  it('keeps a visible day tabbable after next and previous', () => {
+    render(<SwitchableGridHarness />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(tabStops()).toEqual(['2026-08-15']);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Previous' }));
+    expect(tabStops()).toEqual(['2026-07-15']);
+  });
+
+  it('keeps a visible day tabbable after a view change', () => {
+    render(<SwitchableGridHarness />);
+    const grid = screen.getByRole('grid');
+
+    for (let press = 0; press < 13; press += 1) {
+      fireEvent.keyDown(grid, { key: 'ArrowRight' });
+    }
+    expect(tabStops()).toEqual(['2026-07-28']);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Week' }));
+    expect(tabStops()).toEqual(['2026-07-15']);
+  });
+
+  it('keeps focus on an overflow day and pages from it', () => {
+    render(<SwitchableGridHarness />);
+
+    fireEvent.click(cellFor('2026-08-01'));
+    expect(tabStops()).toEqual(['2026-08-01']);
+
+    fireEvent.keyDown(cellFor('2026-08-01'), { key: 'PageDown' });
+    expect(tabStops()).toEqual(['2026-09-01']);
+    expect(document.activeElement).toBe(cellFor('2026-09-01'));
+  });
+
+  it('leaves Enter to a button inside a day cell', async () => {
+    const user = userEvent.setup();
+    const onChipClick = vi.fn();
+    render(<SwitchableGridHarness onChipClick={onChipClick} />);
+
+    act(() => screen.getByRole('button', { name: 'chip' }).focus());
+    await user.keyboard('{Enter}');
+    expect(onChipClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves typing to an input portaled out of a day cell', async () => {
+    const user = userEvent.setup();
+    render(<SwitchableGridHarness />);
+    const input = screen.getByRole<HTMLInputElement>('textbox', { name: 'note' });
+
+    await user.type(input, 'a b');
+    expect(input.value).toBe('a b');
+  });
+
   it('sets WAI-ARIA grid attributes and roving tabIndex', () => {
     render(<MonthGridHarness />);
     const grid = screen.getByRole('grid', { name: 'July 2026' });
