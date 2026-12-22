@@ -17,7 +17,7 @@ export default defineConfig({
     tsConfigPaths({
       projects: ['./tsconfig.json'],
     }),
-    cloudflare({ viteEnvironment: { name: 'ssr' } }),
+    cloudflare(),
     tanstackStart({
       prerender: {
         enabled: true,

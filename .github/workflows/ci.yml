@@ -43,11 +43,15 @@ jobs:
           node -e "require('node:assert/strict').equal(process.versions.node.split('.')[0], process.env.EXPECTED_NODE.split('.')[0])"
           pnpm exec node -e "require('node:assert/strict').equal(process.versions.node.split('.')[0], process.env.EXPECTED_NODE.split('.')[0])"
 
-      - name: Build
-        run: pnpm build
+      - name: Build packages
+        run: pnpm --filter "./packages/*" run build
 
-      - name: Type check
-        run: pnpm typecheck
+      - name: Type check packages
+        run: pnpm --filter "./packages/*" run typecheck
+
+      - name: Build and type check the website (Cloudflare's tools need Node.js 22.19 or later)
+        if: matrix.node-version != '20.x'
+        run: pnpm --filter "./apps/*" run build && pnpm --filter "./apps/*" run typecheck
 
       - name: Lint
         run: pnpm lint
