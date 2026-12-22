@@ -14,6 +14,8 @@ const calendar = useCreateCalendar({
 
 It decides the starting date, `today()`, `isToday`, and the visible range. Leave it out to use the device's timezone; set it when rendering on a server or showing someone else's calendar.
 
+On a server, set `weekStartsOn` too. It defaults to the first day of the week in the machine's locale, which may not match your visitor's.
+
 ## Query what is on screen
 
 `visibleRange` covers every date in the current view. Include `start`, exclude `end`:
