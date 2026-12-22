@@ -9,7 +9,7 @@ import type {
 
 const NANOSECONDS_PER_DAY = 86_400_000_000_000n;
 
-function plainTimeToNs(time: Temporal.PlainTime): bigint {
+export function plainTimeToNs(time: Temporal.PlainTime): bigint {
   return (
     BigInt(time.hour) * 3_600_000_000_000n +
     BigInt(time.minute) * 60_000_000_000n +
@@ -59,9 +59,22 @@ function dayWindowNs(config?: Pick<TimedViewConfig, 'dayStart' | 'dayEnd'>) {
   return { startNs, endNs, spanNs: endNs - startNs };
 }
 
+function wallClockNs(
+  time: Temporal.ZonedDateTime,
+  date: Temporal.PlainDate,
+  timeZone: string,
+): bigint {
+  const local = time.withTimeZone(timeZone);
+  const dayOrder = Temporal.PlainDate.compare(local.toPlainDate(), date);
+  if (dayOrder < 0) return 0n;
+  if (dayOrder > 0) return NANOSECONDS_PER_DAY;
+  return plainTimeToNs(local.toPlainTime());
+}
+
 /**
  * Computes normalized vertical geometry and overlapping column layout for timed events on a day.
  * Events are clipped to [dayStart, dayEnd] and grouped into connected collision clusters.
+ * Positions follow the wall clock, so they line up with time slots and getTimePosition on every day.
  */
 export function layoutTimedEvents<TItem>(
   items: readonly TItem[],
@@ -73,21 +86,11 @@ export function layoutTimedEvents<TItem>(
   const firstStart = getStart(items[0]);
   const timeZone = options.timeZone ?? firstStart.timeZoneId;
 
-  const midnight = Temporal.PlainTime.from('00:00');
-  const windowStart = date.toZonedDateTime({
-    timeZone,
-    plainTime: dayStart ?? midnight,
-  });
-  const windowEnd = dayEnd
-    ? date.toZonedDateTime({ timeZone, plainTime: dayEnd })
-    : date.add({ days: 1 }).toZonedDateTime({ timeZone, plainTime: midnight });
-
-  const windowStartNs = windowStart.epochNanoseconds;
-  const windowEndNs = windowEnd.epochNanoseconds;
-  const totalNs = windowEndNs - windowStartNs;
-  if (totalNs <= 0n) {
-    throw new Error('dayEnd must be after dayStart');
-  }
+  const {
+    startNs: windowStartNs,
+    endNs: windowEndNs,
+    spanNs: totalNs,
+  } = dayWindowNs({ dayStart, dayEnd });
 
   type Candidate = {
     item: TItem;
@@ -98,13 +101,20 @@ export function layoutTimedEvents<TItem>(
     column: number;
   };
 
+  const isOnDate = (time: Temporal.ZonedDateTime) =>
+    time.withTimeZone(timeZone).toPlainDate().equals(date);
+
   const candidates: Candidate[] = [];
   for (const item of items) {
     const start = getStart(item);
     const end = getEnd(item);
-    const startNs = start.epochNanoseconds;
-    const endNs = end.epochNanoseconds;
-    if (endNs <= startNs) continue;
+    const elapsedNs = end.epochNanoseconds - start.epochNanoseconds;
+    if (elapsedNs <= 0n) continue;
+
+    const startNs = wallClockNs(start, date, timeZone);
+    const wallEndNs = wallClockNs(end, date, timeZone);
+    const endsInRepeatedHour = wallEndNs <= startNs && isOnDate(start) && isOnDate(end);
+    const endNs = endsInRepeatedHour ? startNs + elapsedNs : wallEndNs;
     if (endNs <= windowStartNs || startNs >= windowEndNs) continue;
 
     candidates.push({

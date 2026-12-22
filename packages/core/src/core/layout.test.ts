@@ -100,7 +100,7 @@ describe('layoutTimedEvents', () => {
     expect(laid[1]).toMatchObject({ top: 0.8, height: 0.2 });
   });
 
-  it('handles DST spring-forward day (23 hours) using exact elapsed nanoseconds', () => {
+  it('places events by wall clock on a 23-hour day, in line with the time slots', () => {
     // 2026-03-08 is US spring-forward in America/New_York (23-hour day)
     const events = [
       {
@@ -116,8 +116,43 @@ describe('layoutTimedEvents', () => {
       getEnd: (e) => e.end,
     });
 
-    expect(laid[0].top).toBeCloseTo(11 / 23, 6);
-    expect(laid[0].height).toBeCloseTo(1 / 23, 6);
+    expect(laid[0].top).toBeCloseTo(0.5, 6);
+    expect(laid[0].height).toBeCloseTo(1 / 24, 6);
+  });
+
+  it.each([
+    [
+      'America/New_York',
+      '2026-11-01T01:30-04:00',
+      '2026-11-01T01:15-05:00',
+      [{ top: 1.5, height: 0.75 }],
+    ],
+    [
+      'America/New_York',
+      '2026-11-01T01:00-05:00',
+      '2026-11-01T01:30-05:00',
+      [{ top: 1, height: 0.5 }],
+    ],
+    [
+      'America/Havana',
+      '2026-11-01T00:30-04:00',
+      '2026-11-01T00:00-05:00',
+      [{ top: 0.5, height: 0.5 }],
+    ],
+    ['America/Havana', '2026-10-31T23:00-04:00', '2026-11-01T00:00-04:00', []],
+  ])('places repeated hours in %s from %s to %s', (timeZone, start, end, expected) => {
+    const laid = layoutTimedEvents(
+      [{ start: zdt(`${start}[${timeZone}]`), end: zdt(`${end}[${timeZone}]`) }],
+      {
+        date: pd('2026-11-01'),
+        getStart: (e) => e.start,
+        getEnd: (e) => e.end,
+      },
+    );
+
+    expect(laid.map(({ top, height }) => ({ top: top * 24, height: height * 24 }))).toEqual(
+      expected,
+    );
   });
 });
 

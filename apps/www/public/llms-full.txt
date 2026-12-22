@@ -457,6 +457,8 @@ function AccessibleMonth() {
 }
 ```
 
+One visible day is always reachable with Tab, including after `next()`, `today()`, or a view change. Keys pressed in buttons or inputs inside a day cell are left to those controls.
+
 ## Context support
 
 Inside `<CalendarProvider>`, `calendar` is optional:
@@ -468,7 +470,7 @@ const { getGridProps, getDayCellProps } = useCalendarGrid({ onSelectDate });
 ## Options
 
 - `calendar` — Optional calendar controller (reads from `CalendarProvider` when omitted).
-- `focusedDate` / `onFocusedDateChange` — Optional controlled focus state.
+- `focusedDate` / `onFocusedDateChange` — Optional controlled focus state. When the date is not on screen, the calendar's date takes focus instead.
 - `selectedDate` — Marks the matching cell with `aria-selected="true"`.
 - `onSelectDate` — Called on cell click or `Enter` / `Space` key press.
 
@@ -885,7 +887,7 @@ Pure Temporal geometry helpers for timed grids, multi-day headers, and custom dr
 
 ### layoutTimedEvents
 
-Computes DST-safe normalized vertical geometry (`top`, `height` in `[0, 1]`) and side-by-side column indices (`column`, `columns`) for overlapping timed events on a given day.
+Computes DST-safe normalized vertical geometry (`top`, `height` in `[0, 1]`) and side-by-side column indices (`column`, `columns`) for overlapping timed events on a given day. Positions follow the wall clock, so events line up with your time slots and the current-time line on days when clocks change.
 
 ```typescript
 import { Temporal } from '@js-temporal/polyfill';

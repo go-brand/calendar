@@ -58,6 +58,26 @@ describe('calendar v1 projections', () => {
     ]);
   });
 
+  it('reads each timed item start once per view build', () => {
+    const fineCalendar = createCalendar({
+      views: { week: { slotDuration: Temporal.Duration.from({ minutes: 15 }) } },
+      date: Temporal.PlainDate.from('2026-07-10'),
+    });
+    const items = ['2026-07-07T08:00', '2026-07-08T12:15', '2026-07-09T17:40'].map((start) =>
+      Temporal.ZonedDateTime.from(`${start}[UTC]`),
+    );
+    const getStart = vi.fn((item: Temporal.ZonedDateTime) => item);
+
+    buildWeekView({
+      calendar: fineCalendar,
+      items,
+      getDate: (item) => item.toPlainDate(),
+      getStart,
+    });
+
+    expect(getStart).toHaveBeenCalledTimes(3);
+  });
+
   it('keeps untimed items at day level and out of time slots', () => {
     const day = buildDayView({
       calendar,
