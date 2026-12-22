@@ -253,7 +253,7 @@ const calendar = useCreateCalendar({
 
 It decides the starting date, `today()`, `isToday`, and the visible range. Leave it out to use the device's timezone; set it when rendering on a server or showing someone else's calendar.
 
-On a server, set `weekStartsOn` too. It defaults to the first day of the week in the machine's locale, which may not match your visitor's.
+On a server, set `weekStartsOn` too. It defaults to the first day of the week in the machine's locale, or Monday when the runtime does not report one, which may not match your visitor's.
 
 ## Query what is on screen
 
@@ -269,7 +269,7 @@ await db.event.findMany({
 })
 ```
 
-Both are local midnights, so a day that daylight saving makes 23 or 25 hours long is still exactly one day.
+Both are the start of a day in the calendar's timezone, so a day that daylight saving makes 23 or 25 hours long is still exactly one day.
 
 ## Put events on the right day
 
@@ -300,17 +300,21 @@ Canonical: https://calendar.gobrand.app/docs/controlled-state
 
 Pass `date` and `view` to control them, like a React input. Use `defaultDate` and `defaultView` to set only the starting values.
 
+`onDateChange` runs only when you pass `date`, and `onViewChange` only when you pass `view`.
+
 | State | Controlled | Starting value only |
 | --- | --- | --- |
 | Date | `date` / `onDateChange` | `defaultDate` |
 | View | `view` / `onViewChange` | `defaultView` |
 
+A URL holds text, so convert the date in both directions:
+
 ```tsx
 const calendar = useCreateCalendar({
   views: { month: true, week: true },
-  date: search.date,
+  date: Temporal.PlainDate.from(search.date),
   view: search.view,
-  onDateChange: date => navigate({ search: previous => ({ ...previous, date }) }),
+  onDateChange: date => navigate({ search: previous => ({ ...previous, date: date.toString() }) }),
   onViewChange: view => navigate({ search: previous => ({ ...previous, view }) }),
 })
 ```
@@ -354,7 +358,7 @@ With `items`, the result also has `activeView`, the current month, week, or day 
 | `defaultDate`, `defaultView` | Starting values. |
 | `date`, `onDateChange`, `view`, `onViewChange` | [Controlled state](/docs/controlled-state). |
 | `timeZone` | IANA name. Defaults to the device timezone. |
-| `weekStartsOn` | `1` (Monday) through `7` (Sunday). Defaults to the locale's first day. |
+| `weekStartsOn` | `1` (Monday) through `7` (Sunday). Defaults to the locale's first day, or Monday when the runtime does not report one. |
 | `items`, `getDate`, `getStart` | Your events and where each one goes. |
 
 Use the calendar from the current render; it can change between renders.
@@ -418,7 +422,9 @@ function WeekContent({ meetings }: { meetings: Meeting[] }) {
 }
 ```
 
-`getDate` is required with `items`. Add `getStart` to place events in time slots. The view you ask for is the view you get: `view: 'week'` stays a week even when the calendar switches to month.
+`getDate` is required with `items`. Add `getStart` to place events in time slots. The view you ask for is the view you get: `view: 'week'` stays a week even when the calendar switches to month. It must be enabled in the calendar's `views`.
+
+This example assumes `startsAt` is already in the calendar's timezone. If not, [convert it first](/docs/timezones-and-ranges).
 
 ---
 
@@ -457,7 +463,9 @@ function AccessibleMonth() {
 }
 ```
 
-One visible day is always reachable with Tab, including after `next()`, `today()`, or a view change. Keys pressed in buttons or inputs inside a day cell are left to those controls.
+One visible day is always reachable with Tab, including after `next()`, `today()`, or a view change. `ArrowUp` and `ArrowDown` move by a week in the month view and by a day in the week and day views.
+
+To put buttons or inputs inside a day, render the cell as a `<div>`. The grid ignores keys pressed in those controls. A click on one still selects the day, so call `event.stopPropagation()` in its click handler if you don't want that. Activating a button with `Enter` or `Space` counts as a click.
 
 ## Context support
 
@@ -473,6 +481,8 @@ const { getGridProps, getDayCellProps } = useCalendarGrid({ onSelectDate });
 - `focusedDate` / `onFocusedDateChange` — Optional controlled focus state. When the date is not on screen, the calendar's date takes focus instead.
 - `selectedDate` — Marks the matching cell with `aria-selected="true"`.
 - `onSelectDate` — Called on cell click or `Enter` / `Space` key press.
+
+The hook also returns `focusedDate` and `setFocusedDate(date)`.
 
 ---
 
@@ -586,7 +596,7 @@ type DayView<TItem> = {
 
 With more than one view enabled, `activeView` is a union of those views. Check `activeView.name` to render the right one. Each view also has a `view` field with the same value; prefer `name`.
 
-`CalendarController` holds `date`, `view`, `viewNames`, `visibleRange`, `title()`, `next()`, `previous()`, `today()`, `setDate()`, `setView()`, and `subscribe()`.
+`CalendarController` holds `date`, `view`, `viewNames`, `views`, `timeZone`, `weekStartsOn`, `visibleRange`, `title()`, `next()`, `previous()`, `today()`, `setDate()`, `setView()`, and `subscribe()`.
 
 ---
 
@@ -787,11 +797,11 @@ calendar.title('en-US'); // "Aug 9 - Aug 15, 2026"
 | `date` | Today in `timeZone`. A `Temporal.PlainDate`. |
 | `view` | The first view in `views`. |
 | `timeZone` | The device timezone. An IANA name such as `'Europe/Madrid'`. |
-| `weekStartsOn` | The locale's first day. `1` is Monday through `7` is Sunday. |
+| `weekStartsOn` | The locale's first day, or Monday when the runtime does not report one. `1` is Monday through `7` is Sunday. |
 
-The calendar has `date`, `view`, `visibleRange`, `title()`, `next()`, `previous()`, `today()`, `setDate()`, `setView()`, and `subscribe()`.
+The calendar has `date`, `view`, `viewNames`, `views`, `timeZone`, `weekStartsOn`, `visibleRange`, `title()`, `next()`, `previous()`, `today()`, `setDate()`, `setView()`, and `subscribe()`.
 
-Inputs of the wrong type throw a `TypeError` that names what you passed, for example `date must be a Temporal.PlainDate, got String`.
+A `date`, `dayStart`, `dayEnd`, or `slotDuration` of the wrong type throws a `TypeError` that names what you passed, for example `date must be a Temporal.PlainDate, got String`.
 
 ---
 
@@ -871,7 +881,7 @@ Include `start` and exclude `end`:
 WHERE starts_at >= :start AND starts_at < :end
 ```
 
-Both are local midnights in the calendar's timezone, so a day that daylight saving makes 23 or 25 hours long is still one day. Use `.toInstant()` when your database stores UTC.
+Both are the start of a day in the calendar's timezone, so a day that daylight saving makes 23 or 25 hours long is still one day. Use `.toInstant()` when your database stores UTC.
 
 ---
 
@@ -888,6 +898,8 @@ Pure Temporal geometry helpers for timed grids, multi-day headers, and custom dr
 ### layoutTimedEvents
 
 Computes DST-safe normalized vertical geometry (`top`, `height` in `[0, 1]`) and side-by-side column indices (`column`, `columns`) for overlapping timed events on a given day. Positions follow the wall clock, so events line up with your time slots and the current-time line on days when clocks change.
+
+`timeZone` defaults to the first event's timezone. Pass the calendar's `timeZone` when your events can be in different ones. `column` starts at `0`.
 
 ```typescript
 import { Temporal } from '@js-temporal/polyfill';
@@ -910,7 +922,7 @@ const laid = layoutTimedEvents(events, {
 
 ### layoutMultiDayEvents
 
-Computes spanning bar positions (`startCol`, `span`), greedy vertical `row` tracks, and continuation flags (`continuesBefore`, `continuesAfter`) for multi-day events across a month row or week header.
+Computes spanning bar positions (`startCol`, `span`), greedy vertical `row` tracks, and continuation flags (`continuesBefore`, `continuesAfter`) for multi-day events across a month row or week header. `startCol` and `row` start at `0`, so add `1` for CSS grid lines.
 
 ```typescript
 import { layoutMultiDayEvents } from '@gobrand/calendar-core';
@@ -942,7 +954,7 @@ const config = {
 };
 
 // Current-time indicator line (values outside [0, 1] are outside business hours)
-const nowPos = getTimePosition(Temporal.Now.zonedDateTimeISO('UTC'), config);
+const nowPos = getTimePosition(Temporal.Now.zonedDateTimeISO(calendar.timeZone), config);
 
 // Snap a pointer Y offset to the nearest 30-minute slot
 const snapped = snapTimeFromPosition((clientY - rect.top) / rect.height, config);
@@ -950,7 +962,7 @@ const snapped = snapTimeFromPosition((clientY - rect.top) / rect.height, config)
 
 ### moveEvent & resizeEvent
 
-Update event boundaries cleanly while preserving exact elapsed duration (DST-safe via BigInt nanoseconds) and preventing inverted ranges:
+`moveEvent` keeps the event's exact elapsed duration, even across a clock change. `resizeEvent` changes the end, never before the start, and applies an optional minimum duration:
 
 ```typescript
 import { Temporal } from '@js-temporal/polyfill';
@@ -982,11 +994,11 @@ Use the calendar's `weekStartsOn` so the header matches the grid.
 
 ## Everything else is Temporal
 
-Calendar has no formatting or date-arithmetic helpers. Temporal already does the rest in one line:
+Apart from `title()` and `getWeekdays()`, Calendar has no formatting or date-arithmetic helpers. Temporal already does the rest in one line:
 
 | Task | Temporal |
 | --- | --- |
-| Month name | `month.toLocaleString('en-US', { month: 'long' })` |
+| Month name | `calendar.date.toLocaleString('en-US', { month: 'long' })` |
 | Time label | `time.toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit' })` |
 | Device timezone | `Temporal.Now.timeZoneId()` |
 | Show a meeting in another timezone | `meeting.withTimeZone('Asia/Tokyo')` |

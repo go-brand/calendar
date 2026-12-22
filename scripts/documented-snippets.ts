@@ -74,7 +74,7 @@ const harnesses: Record<string, { before: string; after: string }> = {
     before:
       temporal +
       react +
-      "type Search = { date: Temporal.PlainDate; view: 'month' | 'week' };\nconst search: Search = { date: Temporal.PlainDate.from('2026-07-10'), view: 'month' };\nfunction navigate({ search: update }: { search: (previous: Search) => Search }) { Object.assign(search, update(search)); }\n",
+      "type Search = { date: string; view: 'month' | 'week' };\nconst search: Search = { date: '2026-07-10', view: 'month' };\nfunction navigate({ search: update }: { search: (previous: Search) => Search }) { Object.assign(search, update(search)); }\n",
     after: '\nexport {};\n',
   },
   query: {
@@ -97,7 +97,7 @@ const harnesses: Record<string, { before: string; after: string }> = {
     after: '\nexport {};\n',
   },
   'pointer-position': {
-    before: 'const clientY = 240;\nconst rect = { top: 40, height: 600 };\n',
+    before: "const calendar = { timeZone: 'Europe/Madrid' };\n" + 'const clientY = 240;\nconst rect = { top: 40, height: 600 };\n',
     after: '\nexport {};\n',
   },
   'event-edit': {

@@ -11,6 +11,8 @@ Pure Temporal geometry helpers for timed grids, multi-day headers, and custom dr
 
 Computes DST-safe normalized vertical geometry (`top`, `height` in `[0, 1]`) and side-by-side column indices (`column`, `columns`) for overlapping timed events on a given day. Positions follow the wall clock, so events line up with your time slots and the current-time line on days when clocks change.
 
+`timeZone` defaults to the first event's timezone. Pass the calendar's `timeZone` when your events can be in different ones. `column` starts at `0`.
+
 ```typescript
 import { Temporal } from '@js-temporal/polyfill';
 import { layoutTimedEvents } from '@gobrand/calendar-core';
@@ -32,7 +34,7 @@ const laid = layoutTimedEvents(events, {
 
 ### layoutMultiDayEvents
 
-Computes spanning bar positions (`startCol`, `span`), greedy vertical `row` tracks, and continuation flags (`continuesBefore`, `continuesAfter`) for multi-day events across a month row or week header.
+Computes spanning bar positions (`startCol`, `span`), greedy vertical `row` tracks, and continuation flags (`continuesBefore`, `continuesAfter`) for multi-day events across a month row or week header. `startCol` and `row` start at `0`, so add `1` for CSS grid lines.
 
 ```typescript
 import { layoutMultiDayEvents } from '@gobrand/calendar-core';
@@ -64,7 +66,7 @@ const config = {
 };
 
 // Current-time indicator line (values outside [0, 1] are outside business hours)
-const nowPos = getTimePosition(Temporal.Now.zonedDateTimeISO('UTC'), config);
+const nowPos = getTimePosition(Temporal.Now.zonedDateTimeISO(calendar.timeZone), config);
 
 // Snap a pointer Y offset to the nearest 30-minute slot
 const snapped = snapTimeFromPosition((clientY - rect.top) / rect.height, config);
@@ -72,7 +74,7 @@ const snapped = snapTimeFromPosition((clientY - rect.top) / rect.height, config)
 
 ### moveEvent & resizeEvent
 
-Update event boundaries cleanly while preserving exact elapsed duration (DST-safe via BigInt nanoseconds) and preventing inverted ranges:
+`moveEvent` keeps the event's exact elapsed duration, even across a clock change. `resizeEvent` changes the end, never before the start, and applies an optional minimum duration:
 
 ```typescript
 import { Temporal } from '@js-temporal/polyfill';
@@ -104,11 +106,11 @@ Use the calendar's `weekStartsOn` so the header matches the grid.
 
 ## Everything else is Temporal
 
-Calendar has no formatting or date-arithmetic helpers. Temporal already does the rest in one line:
+Apart from `title()` and `getWeekdays()`, Calendar has no formatting or date-arithmetic helpers. Temporal already does the rest in one line:
 
 | Task | Temporal |
 | --- | --- |
-| Month name | `month.toLocaleString('en-US', { month: 'long' })` |
+| Month name | `calendar.date.toLocaleString('en-US', { month: 'long' })` |
 | Time label | `time.toLocaleString('en-GB', { hour: '2-digit', minute: '2-digit' })` |
 | Device timezone | `Temporal.Now.timeZoneId()` |
 | Show a meeting in another timezone | `meeting.withTimeZone('Asia/Tokyo')` |

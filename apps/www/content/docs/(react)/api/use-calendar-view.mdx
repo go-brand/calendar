@@ -31,4 +31,6 @@ function WeekContent({ meetings }: { meetings: Meeting[] }) {
 }
 ```
 
-`getDate` is required with `items`. Add `getStart` to place events in time slots. The view you ask for is the view you get: `view: 'week'` stays a week even when the calendar switches to month.
+`getDate` is required with `items`. Add `getStart` to place events in time slots. The view you ask for is the view you get: `view: 'week'` stays a week even when the calendar switches to month. It must be enabled in the calendar's `views`.
+
+This example assumes `startsAt` is already in the calendar's timezone. If not, [convert it first](/docs/timezones-and-ranges).
