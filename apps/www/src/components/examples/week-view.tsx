@@ -15,12 +15,12 @@ import {
   CalendarWeekHeader,
   CalendarWeekdays,
 } from './calendar-ui';
-import { accessor, events } from './mock-data';
+import { accessor, getEvents } from './mock-data';
 
 export function SimpleWeekExample() {
   const calendar = useCreateCalendar({
     views: { week: true },
-    items: events,
+    items: getEvents(),
     getDate: accessor.getDate,
   });
   const week = calendar.activeView;
@@ -59,7 +59,7 @@ export function WeekSlotsExample() {
         slotDuration: Temporal.Duration.from({ hours: 1 }),
       },
     },
-    items: events,
+    items: getEvents(),
     getDate: accessor.getDate,
     getStart: accessor.getStart,
   });

@@ -16,12 +16,12 @@ import {
   CalendarToolbar,
   CalendarWeekdays,
 } from './calendar-ui';
-import { accessor, events, type Event } from './mock-data';
+import { accessor, getEvents, type Event } from './mock-data';
 
 export function MultiViewExample() {
   const calendar = useCreateCalendar({
     views: { month: true, week: true, day: true },
-    items: events,
+    items: getEvents(),
     getDate: accessor.getDate,
   });
   const view = calendar.activeView;

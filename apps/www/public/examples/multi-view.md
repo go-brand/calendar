@@ -27,12 +27,12 @@ import {
   CalendarToolbar,
   CalendarWeekdays,
 } from './calendar-ui';
-import { accessor, events, type Event } from './mock-data';
+import { accessor, getEvents, type Event } from './mock-data';
 
 export function MultiViewExample() {
   const calendar = useCreateCalendar({
     views: { month: true, week: true, day: true },
-    items: events,
+    items: getEvents(),
     getDate: accessor.getDate,
   });
   const view = calendar.activeView;
@@ -357,9 +357,8 @@ const titles = [
 ];
 
 // Generate events around the current date so calendars are never empty
-function generateEvents(): Event[] {
+function generateEvents(today: Temporal.PlainDate): Event[] {
   const timeZone = Temporal.Now.timeZoneId();
-  const today = Temporal.Now.plainDateISO();
   const events: Event[] = [];
 
   // Generate events for -2 months to +2 months
@@ -424,14 +423,23 @@ function generateEvents(): Event[] {
   return events;
 }
 
-export const events = generateEvents();
+let generated: { today: string; events: Event[] } | undefined;
+
+// Call this while rendering, not when a module loads: some servers have no clock at that point
+export function getEvents(): Event[] {
+  const today = Temporal.Now.plainDateISO();
+  if (generated?.today !== today.toString()) {
+    generated = { today: today.toString(), events: generateEvents(today) };
+  }
+  return generated.events;
+}
 
 export async function fetchEvents(
   start: Temporal.ZonedDateTime,
   end: Temporal.ZonedDateTime,
 ): Promise<Event[]> {
   await new Promise((r) => setTimeout(r, 300));
-  return events.filter((e) => {
+  return getEvents().filter((e) => {
     const date = Temporal.PlainDate.from(e.date);
     return (
       Temporal.PlainDate.compare(date, start.toPlainDate()) >= 0 &&

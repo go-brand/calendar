@@ -1,8 +1,9 @@
 "use client";
 
+import { useHydrated } from "@tanstack/react-router";
 import { DynamicCodeBlock } from "fumadocs-ui/components/dynamic-codeblock";
 import { Check, ChevronDown, Copy } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentType } from "react";
 import { cn } from "@/lib/cn";
 import { copyText } from "@/lib/copy-text";
 import {
@@ -18,6 +19,29 @@ type CalendarPreviewProps = {
   hideSource?: boolean;
 };
 
+/**
+ * Examples use the visitor's date, timezone and language, which the server can't know. Hydration
+ * leaves the server's HTML in place, then the example renders again with the visitor's own.
+ */
+function ExampleForVisitor({ component: Example }: { component: ComponentType }) {
+  const hydrated = useHydrated();
+  if (import.meta.env.SSR || hydrated) {
+    return (
+      <div key="example" className="contents">
+        <Example />
+      </div>
+    );
+  }
+  return (
+    <div
+      key="server-html"
+      className="contents"
+      suppressHydrationWarning
+      dangerouslySetInnerHTML={{ __html: "" }}
+    />
+  );
+}
+
 export function CalendarPreview({
   name,
   className,
@@ -27,7 +51,6 @@ export function CalendarPreview({
   const [expanded, setExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
   const example: CalendarExample = calendarExamples[name];
-  const Component = example.component;
   const source = example.source.trim();
 
   useEffect(() => {
@@ -61,7 +84,7 @@ export function CalendarPreview({
           previewClassName,
         )}
       >
-        <Component />
+        <ExampleForVisitor component={example.component} />
       </div>
 
       {!hideSource && (

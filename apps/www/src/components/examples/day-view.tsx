@@ -9,7 +9,7 @@ import {
   CalendarTimeRow,
   CalendarToolbar,
 } from './calendar-ui';
-import { accessor, events } from './mock-data';
+import { accessor, getEvents } from './mock-data';
 
 export function DayViewExample() {
   const calendar = useCreateCalendar({
@@ -20,7 +20,7 @@ export function DayViewExample() {
         slotDuration: Temporal.Duration.from({ hours: 1 }),
       },
     },
-    items: events,
+    items: getEvents(),
     getDate: accessor.getDate,
     getStart: accessor.getStart,
   });

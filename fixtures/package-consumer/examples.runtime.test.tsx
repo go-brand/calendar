@@ -2,7 +2,7 @@ import { afterEach, expect, test } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Temporal } from '@js-temporal/polyfill';
 import { BasicMonthExample } from './examples/basic-month';
-import { events } from './examples/mock-data';
+import { getEvents } from './examples/mock-data';
 import { DatePickerExample } from './examples/date-picker';
 import { MultiViewExample } from './examples/multi-view';
 import { SimpleWeekExample, WeekSlotsExample } from './examples/week-view';
@@ -62,7 +62,7 @@ test('standalone Suspense has a QueryClient provider and resolves events with us
   expect(screen.getByRole('heading').textContent).not.toBe(title);
   await waitFor(() => expect(screen.queryByText('Loading events…')).toBeNull());
   expect(
-    screen.getAllByText(events.find((event) => event.id === '1-3')!.title).length,
+    screen.getAllByText(getEvents().find((event) => event.id === '1-3')!.title).length,
   ).toBeGreaterThan(0);
   fireEvent.click(screen.getByRole('button', { name: 'Previous month' }));
   await waitFor(() => expect(screen.queryByText('Loading events…')).toBeNull());

@@ -10,12 +10,12 @@ import {
   CalendarToolbar,
   CalendarWeekdays,
 } from './calendar-ui';
-import { accessor, events } from './mock-data';
+import { accessor, getEvents } from './mock-data';
 
 export function BasicMonthExample() {
   const calendar = useCreateCalendar({
     views: { month: true },
-    items: events,
+    items: getEvents(),
     getDate: accessor.getDate,
   });
   const month = calendar.activeView;

@@ -62,11 +62,11 @@
   },
   "devDependencies": {
     "@fast-check/vitest": "^0.4.1",
-    "@vitest/coverage-v8": "^4.1.9",
+    "@vitest/coverage-v8": "^4.1.12",
     "fast-check": "^4.8.0",
     "tsup": "^8.3.5",
     "typescript": "^5.7.3",
-    "vitest": "^4.1.9"
+    "vitest": "^4.1.12"
   },
   "keywords": [
     "temporal",
