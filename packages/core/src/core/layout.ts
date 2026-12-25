@@ -6,6 +6,7 @@ import type {
   TimedLayoutOptions,
   TimedViewConfig,
 } from '../types';
+import { expectTemporal } from '../utils/expectTemporal';
 
 const NANOSECONDS_PER_DAY = 86_400_000_000_000n;
 
@@ -51,6 +52,8 @@ function durationToNs(duration: Temporal.Duration): bigint {
 }
 
 function dayWindowNs(config?: Pick<TimedViewConfig, 'dayStart' | 'dayEnd'>) {
+  if (config?.dayStart) expectTemporal(config.dayStart, 'PlainTime', 'dayStart');
+  if (config?.dayEnd) expectTemporal(config.dayEnd, 'PlainTime', 'dayEnd');
   const startNs = config?.dayStart ? plainTimeToNs(config.dayStart) : 0n;
   const endNs = config?.dayEnd ? plainTimeToNs(config.dayEnd) : NANOSECONDS_PER_DAY;
   if (endNs <= startNs) {
@@ -83,7 +86,9 @@ export function layoutTimedEvents<TItem>(
   if (items.length === 0) return [];
 
   const { date, getStart, getEnd, dayStart, dayEnd } = options;
+  expectTemporal(date, 'PlainDate', 'date');
   const firstStart = getStart(items[0]);
+  expectTemporal(firstStart, 'ZonedDateTime', 'getStart result');
   const timeZone = options.timeZone ?? firstStart.timeZoneId;
 
   const {
@@ -108,6 +113,8 @@ export function layoutTimedEvents<TItem>(
   for (const item of items) {
     const start = getStart(item);
     const end = getEnd(item);
+    expectTemporal(start, 'ZonedDateTime', 'getStart result');
+    expectTemporal(end, 'ZonedDateTime', 'getEnd result');
     const elapsedNs = end.epochNanoseconds - start.epochNanoseconds;
     if (elapsedNs <= 0n) continue;
 
@@ -202,6 +209,8 @@ export function layoutMultiDayEvents<TItem>(
   options: MultiDayLayoutOptions<TItem>,
 ): MultiDayEventLayout<TItem>[] {
   const { start, end, getStart, getEnd } = options;
+  expectTemporal(start, 'PlainDate', 'start');
+  expectTemporal(end, 'PlainDate', 'end');
   if (Temporal.PlainDate.compare(end, start) < 0) {
     throw new Error('end must be on or after start');
   }
@@ -219,6 +228,8 @@ export function layoutMultiDayEvents<TItem>(
   for (const item of items) {
     const itemStart = getStart(item);
     const itemEnd = getEnd(item);
+    expectTemporal(itemStart, 'PlainDate', 'getStart result');
+    expectTemporal(itemEnd, 'PlainDate', 'getEnd result');
     if (Temporal.PlainDate.compare(itemEnd, itemStart) < 0) continue;
     if (Temporal.PlainDate.compare(itemEnd, start) < 0) continue;
     if (Temporal.PlainDate.compare(itemStart, end) > 0) continue;
@@ -274,6 +285,7 @@ export function getTimePosition(
 ): number {
   const { startNs, spanNs } = dayWindowNs(config);
   const plainTime = 'toPlainTime' in time ? time.toPlainTime() : time;
+  expectTemporal(plainTime, 'PlainTime', 'time');
   return Number(plainTimeToNs(plainTime) - startNs) / Number(spanNs);
 }
 
@@ -282,6 +294,12 @@ export function getTimePosition(
  * to the nearest snapped Temporal.PlainTime boundary.
  */
 export function snapTimeFromPosition(ratio: number, config?: TimedViewConfig): Temporal.PlainTime {
+  if (Number.isNaN(ratio)) {
+    throw new RangeError(
+      'ratio must be a number, got NaN. Check that the element you measure has a height',
+    );
+  }
+  if (config?.slotDuration) expectTemporal(config.slotDuration, 'Duration', 'slotDuration');
   const { startNs, endNs, spanNs } = dayWindowNs(config);
   const stepNs = config?.slotDuration ? durationToNs(config.slotDuration) : 3_600_000_000_000n;
 

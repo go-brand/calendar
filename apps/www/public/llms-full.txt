@@ -801,7 +801,7 @@ calendar.title('en-US'); // "Aug 9 - Aug 15, 2026"
 
 The calendar has `date`, `view`, `viewNames`, `views`, `timeZone`, `weekStartsOn`, `visibleRange`, `title()`, `next()`, `previous()`, `today()`, `setDate()`, `setView()`, and `subscribe()`.
 
-A `date`, `dayStart`, `dayEnd`, or `slotDuration` of the wrong type throws a `TypeError` that names what you passed, for example `date must be a Temporal.PlainDate, got String`.
+A `date`, `dayStart`, `dayEnd`, or `slotDuration` of the wrong type throws a `TypeError` that names what you passed, for example `date must be a Temporal.PlainDate, got String`. An unknown `timeZone` or a `slotDuration` longer than 24 hours throws a `RangeError`.
 
 ---
 
