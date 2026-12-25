@@ -12,7 +12,7 @@ import type {
   Weekday,
 } from '../types';
 import { getDayDateRange, getMonthDateRange, getWeekDateRange } from '../utils/dateRanges';
-import { expectTemporal, expectWeekday } from '../utils/expectTemporal';
+import { expectTemporal, expectTimeZone, expectWeekday } from '../utils/expectTemporal';
 
 type ControllerMetadata = {
   timeZone: string;
@@ -37,6 +37,18 @@ function validateTimedView(name: 'week' | 'day', config: TimedViewConfig) {
   if (config.slotDuration) expectTemporal(config.slotDuration, 'Duration', `${name} slotDuration`);
   if (config.slotDuration && config.slotDuration.sign <= 0) {
     throw new Error(`${name} slotDuration must be positive`);
+  }
+  if (
+    config.slotDuration &&
+    Temporal.Duration.compare(
+      config.slotDuration,
+      { hours: 24 },
+      { relativeTo: Temporal.PlainDate.from('2026-01-01') },
+    ) > 0
+  ) {
+    throw new RangeError(
+      `${name} slotDuration must be 24 hours or less, got ${config.slotDuration.toString()}`,
+    );
   }
   if (
     config.dayStart &&
@@ -112,6 +124,7 @@ export function createCalendar<const TViews extends NonEmptyCalendarViews>(
 
   if (options.date) expectTemporal(options.date, 'PlainDate', 'date');
   if (options.weekStartsOn !== undefined) expectWeekday(options.weekStartsOn);
+  if (options.timeZone !== undefined) expectTimeZone(options.timeZone);
 
   const timeZone = options.timeZone ?? Temporal.Now.timeZoneId();
   const weekStartsOn = options.weekStartsOn ?? localeWeekStart();

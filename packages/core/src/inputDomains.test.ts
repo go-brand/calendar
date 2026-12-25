@@ -1,6 +1,16 @@
 import { Temporal } from '@js-temporal/polyfill';
 import { describe, expect, it } from 'vitest';
-import { buildDayView, buildMonthView, buildWeekView, createCalendar, getWeekdays } from './index';
+import {
+  buildDayView,
+  buildMonthView,
+  buildWeekView,
+  createCalendar,
+  getTimePosition,
+  getWeekdays,
+  layoutMultiDayEvents,
+  layoutTimedEvents,
+  snapTimeFromPosition,
+} from './index';
 
 const july10 = Temporal.PlainDate.from('2026-07-10');
 const standup = Temporal.ZonedDateTime.from('2026-07-10T09:00[Europe/Madrid]');
@@ -110,6 +120,93 @@ describe('timed view config', () => {
     expect(() => createCalendar({ views: { week: { slotDuration: 'PT30M' } } })).toThrow(
       'week slotDuration must be a Temporal.Duration, got String',
     );
+  });
+
+  it('rejects slots longer than a day, which would wrap into shorter ones', () => {
+    for (const duration of ['PT25H', 'P1DT1H', 'P1W', 'P1M']) {
+      const slotDuration = Temporal.Duration.from(duration);
+      expect(() => createCalendar({ views: { day: { slotDuration } } })).toThrow(
+        `day slotDuration must be 24 hours or less, got ${duration}`,
+      );
+    }
+  });
+
+  it('accepts one slot for the whole day', () => {
+    for (const duration of ['PT24H', 'P1D']) {
+      const slotDuration = Temporal.Duration.from(duration);
+      const calendar = createCalendar({ views: { day: { slotDuration } }, timeZone, date: july10 });
+      expect(buildDayView({ calendar }).timeSlots).toHaveLength(1);
+    }
+  });
+});
+
+describe('timeZone', () => {
+  it('rejects an unknown time zone at creation, not at the first visibleRange read', () => {
+    for (const unknown of ['Europe/Madird', '']) {
+      expect(() => createCalendar({ views, date: july10, timeZone: unknown })).toThrow(
+        `timeZone must be an IANA time zone such as "Europe/Madrid" or "UTC", got "${unknown}"`,
+      );
+    }
+  });
+});
+
+describe('layout inputs', () => {
+  const end = standup.add({ hours: 1 });
+  const timed = { date: july10, getStart: () => standup, getEnd: () => end };
+  const week = { start: july10, end: july10.add({ days: 6 }) };
+
+  it('rejects multi-day accessors returning event times instead of miscounting the span', () => {
+    const plain = { ...week, getStart: () => july10, getEnd: () => july10 };
+    expect(() => layoutMultiDayEvents([1], { ...plain, getStart: () => standup as never })).toThrow(
+      'getStart result must be a Temporal.PlainDate, got Temporal.ZonedDateTime',
+    );
+    expect(() => layoutMultiDayEvents([1], { ...plain, getEnd: () => standup as never })).toThrow(
+      'getEnd result must be a Temporal.PlainDate, got Temporal.ZonedDateTime',
+    );
+    expect(() => layoutMultiDayEvents([1], { ...plain, start: standup as never })).toThrow(
+      'start must be a Temporal.PlainDate, got Temporal.ZonedDateTime',
+    );
+    expect(() => layoutMultiDayEvents([1], { ...plain, end: '2026-07-16' as never })).toThrow(
+      'end must be a Temporal.PlainDate, got String',
+    );
+  });
+
+  it('names the wrong timed layout input', () => {
+    const plainDateTime = standup.toPlainDateTime() as never;
+    expect(() => layoutTimedEvents([1], { ...timed, getStart: () => plainDateTime })).toThrow(
+      'getStart result must be a Temporal.ZonedDateTime, got Temporal.PlainDateTime',
+    );
+    expect(() =>
+      layoutTimedEvents([1, 2], {
+        ...timed,
+        getStart: (item) => (item === 1 ? standup : plainDateTime),
+      }),
+    ).toThrow('getStart result must be a Temporal.ZonedDateTime, got Temporal.PlainDateTime');
+    expect(() => layoutTimedEvents([1], { ...timed, getEnd: () => plainDateTime })).toThrow(
+      'getEnd result must be a Temporal.ZonedDateTime, got Temporal.PlainDateTime',
+    );
+    expect(() => layoutTimedEvents([1], { ...timed, date: standup as never })).toThrow(
+      'date must be a Temporal.PlainDate, got Temporal.ZonedDateTime',
+    );
+    expect(() => layoutTimedEvents([1], { ...timed, dayStart: '08:00' as never })).toThrow(
+      'dayStart must be a Temporal.PlainTime, got String',
+    );
+  });
+
+  it('names the wrong time position input', () => {
+    expect(() => getTimePosition(standup.toInstant() as never)).toThrow(
+      'time must be a Temporal.PlainTime, got Temporal.Instant',
+    );
+    expect(() => getTimePosition(standup, { dayEnd: '18:00' as never })).toThrow(
+      'dayEnd must be a Temporal.PlainTime, got String',
+    );
+    expect(() => snapTimeFromPosition(0.5, { slotDuration: 'PT30M' as never })).toThrow(
+      'slotDuration must be a Temporal.Duration, got String',
+    );
+  });
+
+  it('rejects the NaN ratio of an element with no height', () => {
+    expect(() => snapTimeFromPosition(0 / 0)).toThrow('ratio must be a number, got NaN');
   });
 });
 

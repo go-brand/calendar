@@ -1,3 +1,4 @@
+import { Temporal } from '../temporal';
 import type { Weekday } from '../types';
 
 type TemporalType = 'PlainDate' | 'PlainTime' | 'ZonedDateTime' | 'Duration';
@@ -10,6 +11,16 @@ export function expectTemporal(value: unknown, type: TemporalType, name: string)
   const actual = toStringTag(value);
   if (actual !== `Temporal.${type}`) {
     throw new TypeError(`${name} must be a Temporal.${type}, got ${actual}`);
+  }
+}
+
+export function expectTimeZone(value: string) {
+  try {
+    Temporal.Now.zonedDateTimeISO(value);
+  } catch {
+    throw new RangeError(
+      `timeZone must be an IANA time zone such as "Europe/Madrid" or "UTC", got "${String(value)}"`,
+    );
   }
 }
 
