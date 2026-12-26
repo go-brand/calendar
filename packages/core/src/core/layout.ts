@@ -9,6 +9,8 @@ import type {
 import { expectTemporal } from '../utils/expectTemporal';
 
 const NANOSECONDS_PER_DAY = 86_400_000_000_000n;
+const MILLISECONDS_PER_DAY = 86_400_000;
+const UTC_OFFSET_LIMIT_MS = MILLISECONDS_PER_DAY;
 
 export function plainTimeToNs(time: Temporal.PlainTime): bigint {
   return (
@@ -62,6 +64,14 @@ function dayWindowNs(config?: Pick<TimedViewConfig, 'dayStart' | 'dayEnd'>) {
   return { startNs, endNs, spanNs: endNs - startNs };
 }
 
+function dateSpanAcrossAllZonesMs(date: Temporal.PlainDate) {
+  const utcStartMs = date.toZonedDateTime('UTC').epochMilliseconds;
+  return {
+    startMs: utcStartMs - UTC_OFFSET_LIMIT_MS,
+    endMs: utcStartMs + MILLISECONDS_PER_DAY + UTC_OFFSET_LIMIT_MS,
+  };
+}
+
 function wallClockNs(
   time: Temporal.ZonedDateTime,
   date: Temporal.PlainDate,
@@ -109,12 +119,15 @@ export function layoutTimedEvents<TItem>(
   const isOnDate = (time: Temporal.ZonedDateTime) =>
     time.withTimeZone(timeZone).toPlainDate().equals(date);
 
+  const span = dateSpanAcrossAllZonesMs(date);
+
   const candidates: Candidate[] = [];
   for (const item of items) {
     const start = getStart(item);
     const end = getEnd(item);
     expectTemporal(start, 'ZonedDateTime', 'getStart result');
     expectTemporal(end, 'ZonedDateTime', 'getEnd result');
+    if (end.epochMilliseconds < span.startMs || start.epochMilliseconds >= span.endMs) continue;
     const elapsedNs = end.epochNanoseconds - start.epochNanoseconds;
     if (elapsedNs <= 0n) continue;
 

@@ -509,4 +509,41 @@ describe('public timed layout invariants', () => {
       expect(laid[0].top + laid[0].height).toBeLessThanOrEqual(1 + 1e-9);
     },
   );
+
+  test.prop([
+    clockChangeZoneArb,
+    clockChangeDateArb,
+    fc.array(
+      fc.record({
+        zone: fc.constantFrom('Pacific/Kiritimati', 'Pacific/Niue', 'Asia/Kathmandu', 'UTC'),
+        startMinutes: fc.integer({ min: -4 * 1440, max: 5 * 1440 }),
+        durationMinutes: fc.integer({ min: 1, max: 4 * 1440 }),
+      }),
+      { maxLength: 12 },
+    ),
+  ])(
+    'lays out exactly the events that touch the date, whatever zone they are in',
+    (timeZone, date, inputs) => {
+      const midnight = date.toZonedDateTime('UTC');
+      const events = inputs.map(({ zone, startMinutes, durationMinutes }) => {
+        const start = midnight.add({ minutes: startMinutes }).withTimeZone(zone);
+        return { start, end: start.add({ minutes: durationMinutes }) };
+      });
+      const day = createCalendar({ views: { day: true }, date, timeZone }).visibleRange;
+      const touching = events.filter(
+        ({ start, end }) =>
+          Temporal.ZonedDateTime.compare(start, day.end) < 0 &&
+          Temporal.ZonedDateTime.compare(end, day.start) > 0,
+      );
+
+      const laid = layoutTimedEvents(events, {
+        date,
+        timeZone,
+        getStart: (event) => event.start,
+        getEnd: (event) => event.end,
+      });
+
+      expect(new Set(laid.map(({ item }) => item))).toEqual(new Set(touching));
+    },
+  );
 });
