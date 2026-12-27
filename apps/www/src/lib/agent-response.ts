@@ -16,7 +16,7 @@ function acceptsMarkdown(request: Request): boolean {
 
 function normalizePath(pathname: string): string {
   if (pathname === '/') return pathname;
-  return pathname.replace(/\/+$/, '');
+  return pathname.replace(/(?<!\/)\/+$/, '');
 }
 
 function addAgentHeaders(headers: Headers): void {
