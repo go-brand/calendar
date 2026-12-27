@@ -131,6 +131,18 @@ describe('timed view config', () => {
     }
   });
 
+  it('rejects slots shorter than a minute, which would fill a day with thousands of slots', () => {
+    for (const duration of ['PT0.000000001S', 'PT59S']) {
+      const slotDuration = Temporal.Duration.from(duration);
+      expect(() => createCalendar({ views: { week: { slotDuration } } })).toThrow(
+        `week slotDuration must be 1 minute or more, got ${duration}`,
+      );
+    }
+    const slotDuration = Temporal.Duration.from('PT1M');
+    const calendar = createCalendar({ views: { day: { slotDuration } }, timeZone, date: july10 });
+    expect(buildDayView({ calendar }).timeSlots).toHaveLength(1440);
+  });
+
   it('accepts one slot for the whole day', () => {
     for (const duration of ['PT24H', 'P1D']) {
       const slotDuration = Temporal.Duration.from(duration);

@@ -42,6 +42,18 @@ function validateTimedView(name: 'week' | 'day', config: TimedViewConfig) {
     config.slotDuration &&
     Temporal.Duration.compare(
       config.slotDuration,
+      { minutes: 1 },
+      { relativeTo: Temporal.PlainDate.from('2026-01-01') },
+    ) < 0
+  ) {
+    throw new RangeError(
+      `${name} slotDuration must be 1 minute or more, got ${config.slotDuration.toString()}`,
+    );
+  }
+  if (
+    config.slotDuration &&
+    Temporal.Duration.compare(
+      config.slotDuration,
       { hours: 24 },
       { relativeTo: Temporal.PlainDate.from('2026-01-01') },
     ) > 0
