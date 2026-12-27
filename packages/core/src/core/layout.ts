@@ -6,7 +6,7 @@ import type {
   TimedLayoutOptions,
   TimedViewConfig,
 } from '../types';
-import { expectTemporal } from '../utils/expectTemporal';
+import { expectTemporal, expectTimeZone } from '../utils/expectTemporal';
 
 const NANOSECONDS_PER_DAY = 86_400_000_000_000n;
 const MILLISECONDS_PER_DAY = 86_400_000;
@@ -97,6 +97,7 @@ export function layoutTimedEvents<TItem>(
 
   const { date, getStart, getEnd, dayStart, dayEnd } = options;
   expectTemporal(date, 'PlainDate', 'date');
+  if (options.timeZone !== undefined) expectTimeZone(options.timeZone);
   const firstStart = getStart(items[0]);
   expectTemporal(firstStart, 'ZonedDateTime', 'getStart result');
   const timeZone = options.timeZone ?? firstStart.timeZoneId;
