@@ -8,7 +8,24 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
+  workflows:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check workflows with zizmor
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          version: 1.33.1
+          min-severity: medium
+          min-confidence: medium
+          advanced-security: false
+
   test:
     runs-on: ubuntu-latest
 
@@ -17,15 +34,15 @@ jobs:
         node-version: [20.x, 22.x]
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           standalone: true
 
       - name: Setup Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node-version }}
           cache: 'pnpm'
@@ -72,15 +89,15 @@ jobs:
         node-version: [20.x, 22.x]
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           standalone: true
 
       - name: Setup Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node-version }}
           cache: 'pnpm'
@@ -99,15 +116,15 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           standalone: true
 
       - name: Setup Node.js 22.x
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22.x
           cache: 'pnpm'
@@ -124,48 +141,77 @@ jobs:
       - name: Check generated documentation
         run: git diff --exit-code -- apps/www/public apps/www/src/generated skills/calendar
 
-  publish:
-    needs: [test, packages, website]
+  pack:
+    needs: [workflows, test, packages, website]
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/v')
 
-    # npm trusted publishing: npm exchanges the job's OIDC token for a
-    # short-lived publish token, so there is no NPM_TOKEN to expire.
-    permissions:
-      id-token: write
-      contents: read
-
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check the tag is the version of both packages
+        run: |
+          for name in core react; do
+            test "v$(node -p "require('./packages/$name/package.json').version")" = "$GITHUB_REF_NAME"
+          done
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           standalone: true
 
       # No dependency cache in the release build, as npm recommends.
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22.x
-          registry-url: 'https://registry.npmjs.org'
-
-      # Trusted publishing needs npm 11.5.1 or later; Node 22 ships npm 10.
-      - name: Update npm
-        run: npm install -g npm@11
+          package-manager-cache: false
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build
-        run: pnpm build
+      - name: Build packages
+        run: pnpm --filter './packages/*' run build
 
       # pnpm pack turns workspace:^ into the real version; npm publishes the tarball.
       - name: Pack packages
         run: pnpm --filter './packages/*' pack --pack-destination "$RUNNER_TEMP/packages"
 
+      - name: Keep the packages for the publish job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages
+          path: ${{ runner.temp }}/packages/*.tgz
+          if-no-files-found: error
+          retention-days: 1
+
+  # Runs no code from this repository or its dependencies: it can publish to npm.
+  publish:
+    needs: pack
+    runs-on: ubuntu-latest
+    environment: release
+
+    # npm trusted publishing: npm exchanges the job's OIDC token for a
+    # short-lived publish token, so there is no NPM_TOKEN to expire.
+    permissions:
+      id-token: write
+
+    steps:
+      - name: Get the packages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+
+      # Trusted publishing needs npm 11.5.1 or later, which this Node.js version ships.
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.24.0
+          package-manager-cache: false
+          registry-url: 'https://registry.npmjs.org'
+
       - name: Publish @gobrand/calendar-core to npm
-        run: npm publish "$RUNNER_TEMP"/packages/gobrand-calendar-core-*.tgz --access public --provenance
+        run: npm publish ./gobrand-calendar-core-*.tgz --access public --provenance
 
       - name: Publish @gobrand/react-calendar to npm
-        run: npm publish "$RUNNER_TEMP"/packages/gobrand-react-calendar-*.tgz --access public --provenance
+        run: npm publish ./gobrand-react-calendar-*.tgz --access public --provenance
