@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { withBoundedQuery } from '@/lib/search-request';
 import { source } from '@/lib/source';
 import { createFromSource } from 'fumadocs-core/search/server';
 
@@ -10,7 +11,7 @@ const server = createFromSource(source, {
 export const Route = createFileRoute('/api/search')({
   server: {
     handlers: {
-      GET: async ({ request }) => server.GET(request),
+      GET: async ({ request }) => server.GET(withBoundedQuery(request)),
     },
   },
 });
