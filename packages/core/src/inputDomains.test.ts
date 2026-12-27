@@ -205,6 +205,13 @@ describe('layout inputs', () => {
     );
   });
 
+  it('rejects an unknown time zone even when every event is far from the date', () => {
+    const date = july10.add({ years: 1 });
+    expect(() => layoutTimedEvents([1], { ...timed, date, timeZone: 'Europe/Madird' })).toThrow(
+      'timeZone must be an IANA time zone such as "Europe/Madrid" or "UTC", got "Europe/Madird"',
+    );
+  });
+
   it('names the wrong time position input', () => {
     expect(() => getTimePosition(standup.toInstant() as never)).toThrow(
       'time must be a Temporal.PlainTime, got Temporal.Instant',
